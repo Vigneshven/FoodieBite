@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules/
+prisma/
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,6 +10,7 @@ node_modules/
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+/backend/generated/prisma
 
 # testing
 /coverage
