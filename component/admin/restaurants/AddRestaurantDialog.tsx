@@ -100,67 +100,87 @@ export default function AddRestaurantDialog() {
     <Dialog open={open} onOpenChange={handleDialogChange}>
       <DialogTrigger
         render={
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button className="w-full sm:w-auto">
+            <Plus className="size-4 shrink-0" />
             Add Restaurant
           </Button>
         }
       />
-      <DialogContent className="overflow-y-auto min-w-150">
-        <DialogHeader>
+      <DialogContent className="grid-cols-1 max-h-[85vh] w-full overflow-y-auto sm:max-w-lg">
+        <DialogHeader className="pr-8">
           <DialogTitle>Add New Restaurant</DialogTitle>
           <DialogDescription>
             Enter the restaurant details to add
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-4 sm:space-y-5"
+        >
           <div className="space-y-2">
-            <Label>Restaurant Name</Label>
+            <Label htmlFor="restaurant-name">Restaurant Name</Label>
             <Input
+              id="restaurant-name"
               placeholder="Enter restaurant name"
               {...register("name")}
+              aria-invalid={Boolean(errors.name)}
               className="bg-card"
             />
             {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
+              <p role="alert" className="text-sm text-red-500">
+                {errors.name.message}
+              </p>
             )}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Email</Label>
+              <Label htmlFor="restaurant-email">Email</Label>
               <Input
+                id="restaurant-email"
                 type="email"
                 placeholder="example@gmail.com"
                 {...register("email")}
+                aria-invalid={Boolean(errors.email)}
                 className="bg-card"
               />
               {errors.email && (
-                <p className="text-sm text-red-500">{errors.email.message}</p>
+                <p role="alert" className="text-sm text-red-500">
+                  {errors.email.message}
+                </p>
               )}
             </div>
             <div className="space-y-2">
-              <Label>Phone</Label>
+              <Label htmlFor="restaurant-phone">Phone</Label>
               <Input
+                id="restaurant-phone"
                 type="tel"
                 placeholder="Enter phone"
                 {...register("phone")}
+                aria-invalid={Boolean(errors.phone)}
                 className="bg-card"
               />
               {errors.phone && (
-                <p className="text-sm text-red-500">{errors.phone.message}</p>
+                <p role="alert" className="text-sm text-red-500">
+                  {errors.phone.message}
+                </p>
               )}
             </div>
           </div>
           <DialogFooter>
             <Button
               type="button"
+              className="w-full sm:w-auto"
               onClick={() => handleDialogChange(false)}
               disabled={isAdding}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isAdding}>
+            <Button
+              type="submit"
+              className="w-full sm:w-auto"
+              disabled={isAdding}
+            >
               {isAdding ? "Adding..." : "Add Restaurants"}
             </Button>
           </DialogFooter>

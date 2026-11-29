@@ -71,7 +71,7 @@ export default function OrderStatusAnalytics() {
       </CardHeader>
 
       <CardContent>
-        <ChartContainer config={chartConfig}>
+        <ChartContainer config={chartConfig} className="h-64 w-full min-w-0 sm:h-72">
           <PieChart>
             <ChartTooltip
               cursor={false}
@@ -123,18 +123,20 @@ export default function OrderStatusAnalytics() {
             </text>
           </PieChart>
         </ChartContainer>
-        <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {orderData.map((item) => (
-            <div key={item.status} className="flex items-center gap-2">
+            <div key={item.status} className="flex min-w-0 items-center gap-2">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-full"
+                className="inline-block size-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: item.fill }}
               />
-              <div className="flex flex-1 items-center justify-between gap-2">
-                <span className="text-sm capitalize text-muted-foreground">
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                <span className="min-w-0 truncate text-sm capitalize text-muted-foreground">
                   {item.status}
                 </span>
-                <span className="text-sm font-semibold">{item.orders}</span>
+                <span className="shrink-0 text-sm font-semibold">
+                  {item.orders}
+                </span>
               </div>
             </div>
           ))}

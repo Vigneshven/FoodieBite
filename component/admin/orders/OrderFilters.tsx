@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 
 const statuses = [
@@ -27,24 +28,34 @@ export default function OrderFilters({
   onSearchChange,
 }: OrderFiltersProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="relative w-full sm:max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
+    <div className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5">
+      <div className="relative w-full min-w-0 sm:max-w-sm">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
           type="text"
+          aria-label="Search orders or customers"
           placeholder="Search Orders,Customers"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="h-10 w-full rounded-lg border bg-background pl-10 pr-3 tex-sm outline-none transition focus:border-primary"
+          className="h-10 w-full min-w-0 bg-background pl-10 pr-3 text-sm"
         />
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div
+        role="group"
+        aria-label="Filter orders by status"
+        className="flex w-full min-w-0 gap-2 overflow-x-auto pb-1"
+      >
         {statuses.map((status) => (
           <button
             key={status}
             type="button"
+            aria-pressed={activeStatus === status}
             onClick={() => onStatusChange(status)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${activeStatus === status ? "bg-orange-600 text-white font-bold text-lg" : "font-medium text-sm"}`}
+            className={`inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors sm:px-4 ${
+              activeStatus === status
+                ? "bg-orange-600 font-semibold text-white"
+                : "text-foreground hover:bg-muted"
+            }`}
           >
             {status}
           </button>

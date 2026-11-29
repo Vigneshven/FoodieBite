@@ -99,6 +99,8 @@ const statusStyles: Record<OrderStatus, string> = {
   Cancelled: "border-red-200 bg-red-50 text-red-700",
 };
 
+const cellClassName = "px-3 py-3 sm:px-4";
+
 type OrdersTableProps = {
   activeStatus: OrderStatusFilter;
   search: string;
@@ -139,68 +141,72 @@ export default function OrdersTable({
     currentPage * pageSize,
   );
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="border-b p-5">
-        <h2 className="text-lg font-semibold">Recent Orders</h2>
+    <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-card">
+      <div className="border-b p-4 sm:p-5">
+        <h2 className="text-base font-semibold sm:text-lg">Recent Orders</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           View and Manage all customer order
         </p>
       </div>
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order ID</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Restaurant</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Payment</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Order Date</TableHead>
-            </TableRow>
-          </TableHeader>
+      <Table aria-label="Orders table" className="min-w-[52rem]">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={cellClassName}>Order ID</TableHead>
+            <TableHead className={cellClassName}>Customer</TableHead>
+            <TableHead className={cellClassName}>Restaurant</TableHead>
+            <TableHead className={cellClassName}>Amount</TableHead>
+            <TableHead className={cellClassName}>Payment</TableHead>
+            <TableHead className={cellClassName}>Status</TableHead>
+            <TableHead className={cellClassName}>Order Date</TableHead>
+          </TableRow>
+        </TableHeader>
 
-          <TableBody>
-            {filteredOrders.length > 0 ? (
-              paginatedDeliveries.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>
-                    <div className="font-medium">{order.customer}</div>
-                    <div className="text-xs text-muted-foreground font-bold">
-                      {order.email}
-                    </div>
-                  </TableCell>
-                  <TableCell>{order.restaurant}</TableCell>
-                  <TableCell className="font-medium">
-                    ₹{order.amount.toLocaleString("en-IN")}
-                  </TableCell>
-                  <TableCell>{order.payment}</TableCell>
-                  <TableCell>
-                    <Badge className={statusStyles[order.status]}>
-                      {order.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground font-bold">
-                    {order.date}
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell>No Order Found</TableCell>
+        <TableBody>
+          {filteredOrders.length > 0 ? (
+            filteredOrders.map((order) => (
+              <TableRow key={order.id}>
+                <TableCell className={`${cellClassName} font-medium`}>
+                  {order.id}
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <div className="font-medium">{order.customer}</div>
+                  <div className="text-xs font-bold text-muted-foreground">
+                    {order.email}
+                  </div>
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  {order.restaurant}
+                </TableCell>
+                <TableCell
+                  className={`${cellClassName} font-medium tabular-nums`}
+                >
+                  ₹{order.amount.toLocaleString("en-IN")}
+                </TableCell>
+                <TableCell className={cellClassName}>{order.payment}</TableCell>
+                <TableCell className={cellClassName}>
+                  <Badge className={statusStyles[order.status]}>
+                    {order.status}
+                  </Badge>
+                </TableCell>
+                <TableCell
+                  className={`${cellClassName} font-bold text-muted-foreground`}
+                >
+                  {order.date}
+                </TableCell>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <OrderPagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
+            ))
+          ) : (
+            <TableRow>
+              <TableCell
+                colSpan={7}
+                className={`${cellClassName} h-32 text-center text-muted-foreground`}
+              >
+                No Order Found
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }

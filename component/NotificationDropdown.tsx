@@ -128,7 +128,10 @@ export default function NotificationDropDown() {
             </button>
           }
         />
-        <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuContent
+          align="end"
+          className="w-[min(20rem,calc(100vw-2rem))]"
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center justify-between">
               Notifications
@@ -152,7 +155,9 @@ export default function NotificationDropDown() {
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="font-medium">{notification.title}</span>
+                    <span className="min-w-0 break-words font-medium">
+                      {notification.title}
+                    </span>
 
                     {!notification.isRead && (
                       <>
@@ -162,7 +167,7 @@ export default function NotificationDropDown() {
                       </>
                     )}
                   </div>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="min-w-0 break-words text-sm text-muted-foreground">
                     {notification.message}
                   </span>
 
@@ -208,7 +213,9 @@ export default function NotificationDropDown() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{notification.title}</span>
+                    <span className="min-w-0 break-words font-medium">
+                      {notification.title}
+                    </span>
 
                     {!notification.isRead && (
                       <>
@@ -219,7 +226,7 @@ export default function NotificationDropDown() {
                     )}
                   </div>
 
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 break-words text-sm text-muted-foreground">
                     {notification.message}
                   </p>
 

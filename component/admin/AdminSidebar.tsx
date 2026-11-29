@@ -15,7 +15,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-const menuItems = [
+export const adminNavigation = [
   {
     title: "DashBoard",
     href: "/admin",
@@ -64,7 +64,7 @@ function SideBarContent() {
 
   return (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex h-20 items-center gap-3 border-b px-6">
+      <div className="flex h-20 shrink-0 items-center gap-3 border-b px-6">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-xl font-bold text-white">
           F
         </div>
@@ -74,12 +74,12 @@ function SideBarContent() {
         </div>
       </div>
 
-      <div className="flex-1 px-4 py-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
         <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
           Menu
         </p>
         <nav className="space-y-2">
-          {menuItems.map((item) => {
+          {adminNavigation.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === "/admin"
@@ -104,7 +104,7 @@ function SideBarContent() {
         </nav>
       </div>
 
-      <div className="border-t p-4">
+      <div className="shrink-0 border-t p-4">
         <Link
           href="/admin/settings"
           className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium tex-gray-500 transition-colors hover:bg-orange-50 hover:text-orange-500"
@@ -127,7 +127,7 @@ function SideBarContent() {
 
 export function AdminSideBar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 border-r bg-white lg:block">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r bg-white lg:block">
       <SideBarContent />
     </aside>
   );

@@ -64,19 +64,21 @@ export default function RevenueAnalytics() {
 
   return (
     <Card className="gap-4">
-      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <CardTitle className="text-lg font-semibold">
             Revenue Analytics
           </CardTitle>
           <CardDescription>Track Tour business revenue</CardDescription>
         </div>
-        <div className="flex w-fit items-center gap-1 rounded-lg border bg-gray-400 p-1">
+        <div className="flex w-full shrink-0 items-center gap-1 rounded-lg border bg-gray-400 p-1 sm:w-fit">
           {(["weekly", "montly", "yearly"] as Period[]).map((item) => (
             <button
               key={item}
+              type="button"
+              aria-pressed={period === item}
               onClick={() => setPeriod(item)}
-              className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors ${
+              className={`min-w-0 flex-1 rounded-md px-2 py-1.5 text-xs font-medium capitalize transition-colors sm:flex-none sm:px-3 sm:py-1 ${
                 period === item
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -88,7 +90,10 @@ export default function RevenueAnalytics() {
         </div>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-70 w-full sm:h-80">
+        <ChartContainer
+          config={chartConfig}
+          className="h-64 w-full min-w-0 sm:h-80"
+        >
           <AreaChart data={data} margin={{ left: 8, right: 8, top: 10 }}>
             <defs>
               <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
@@ -111,6 +116,8 @@ export default function RevenueAnalytics() {
               axisLine={false}
               tickMargin={10}
               fontSize={12}
+              interval="preserveStartEnd"
+              minTickGap={16}
             />
             <YAxis
               tickLine={false}

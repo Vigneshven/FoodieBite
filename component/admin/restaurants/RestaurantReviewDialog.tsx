@@ -100,8 +100,8 @@ export default function RestaurantReviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="grid-cols-1 max-h-[85vh] w-full overflow-y-auto sm:max-w-2xl">
+        <DialogHeader className="min-w-0 pr-8">
           <DialogTitle>Restaurant Profile Review</DialogTitle>
           <DialogDescription>
             Review the information submitted by the restaurant owner.
@@ -115,7 +115,7 @@ export default function RestaurantReviewDialog({
         )}
 
         {!isLoading && restaurant && (
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <div className="space-y-3">
               {restaurant.image && (
                 <Image
@@ -124,11 +124,11 @@ export default function RestaurantReviewDialog({
                   width={900}
                   height={400}
                   unoptimized
-                  className="h-48 w-full rounded-lg object-cover"
+                  className="h-40 w-full rounded-lg object-cover sm:h-48"
                 />
               )}
 
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 {restaurant.logo && (
                   <Image
                     src={`${process.env.NEXT_PUBLIC_API_URL}${restaurant.logo}`}
@@ -136,13 +136,15 @@ export default function RestaurantReviewDialog({
                     width={80}
                     height={80}
                     unoptimized
-                    className="h-20 w-20 rounded-lg object-contain"
+                    className="size-16 shrink-0 rounded-lg object-contain sm:size-20"
                   />
                 )}
 
-                <div>
-                  <h3 className="text-xl font-semibold">{restaurant.name}</h3>
-                  <p className="text-sm text-muted-foreground">
+                <div className="min-w-0">
+                  <h3 className="break-words text-lg font-semibold sm:text-xl">
+                    {restaurant.name}
+                  </h3>
+                  <p className="break-words text-sm text-muted-foreground">
                     {restaurant.restaurantType} · {restaurant.category}
                   </p>
                 </div>
@@ -151,31 +153,37 @@ export default function RestaurantReviewDialog({
 
             <section className="space-y-2">
               <h3 className="font-semibold">Restaurant Information</h3>
-              <p className="text-sm">{restaurant.description}</p>
-              <p className="text-sm">
-                <strong>Cuisine:</strong> {restaurant.cuisines}
-              </p>
-              <p className="text-sm">
-                <strong>Phone:</strong> {restaurant.phone}
-              </p>
-              <p className="text-sm">
-                <strong>Email:</strong> {restaurant.email}
-              </p>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+                <p className="break-words text-sm sm:col-span-2">
+                  {restaurant.description}
+                </p>
+                <p className="break-words text-sm">
+                  <strong>Cuisine:</strong> {restaurant.cuisines}
+                </p>
+                <p className="break-words text-sm">
+                  <strong>Phone:</strong> {restaurant.phone}
+                </p>
+                <p className="break-words text-sm sm:col-span-2">
+                  <strong>Email:</strong> {restaurant.email}
+                </p>
+              </div>
             </section>
 
             <section className="space-y-2">
               <h3 className="font-semibold">Owner Information</h3>
-              <p className="text-sm">
-                <strong>Name:</strong> {restaurant.owner?.username ?? "N/A"}
-              </p>
-              <p className="text-sm">
-                <strong>Email:</strong> {restaurant.owner?.email ?? "N/A"}
-              </p>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+                <p className="break-words text-sm">
+                  <strong>Name:</strong> {restaurant.owner?.username ?? "N/A"}
+                </p>
+                <p className="break-words text-sm">
+                  <strong>Email:</strong> {restaurant.owner?.email ?? "N/A"}
+                </p>
+              </div>
             </section>
 
             <section className="space-y-2">
               <h3 className="font-semibold">Restaurant Address</h3>
-              <p className="text-sm">
+              <p className="break-words text-sm">
                 {[
                   restaurant.streetAddress,
                   restaurant.landmark,
@@ -195,11 +203,11 @@ export default function RestaurantReviewDialog({
               {restaurant.openingHours?.map((hours) => (
                 <div
                   key={hours.day}
-                  className="flex justify-between border-b py-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b py-2 text-sm"
                 >
                   <span className="font-medium">{hours.day}</span>
 
-                  <span className="text-muted-foreground">
+                  <span className="min-w-0 break-words text-right text-muted-foreground">
                     {hours.isClosed
                       ? "Closed"
                       : hours.is24Hours
@@ -212,10 +220,11 @@ export default function RestaurantReviewDialog({
             {restaurant?.status === "pending" && (
               <div className="border-t pt-5">
                 {!showRejectForm ? (
-                  <div className="flex justify-end gap-3">
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                     <Button
                       type="button"
                       variant="destructive"
+                      className="w-full sm:w-auto"
                       disabled={isSubmitting}
                       onClick={() => setShowRejectForm(true)}
                     >
@@ -224,6 +233,7 @@ export default function RestaurantReviewDialog({
 
                     <Button
                       type="button"
+                      className="w-full sm:w-auto"
                       disabled={isSubmitting}
                       onClick={handleApprove}
                     >
@@ -242,12 +252,14 @@ export default function RestaurantReviewDialog({
                       placeholder="Explain why this restaurant profile is being rejected..."
                       rows={4}
                       disabled={isSubmitting}
+                      className="w-full min-w-0"
                     />
 
-                    <div className="flex justify-end gap-3">
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                       <Button
                         type="button"
                         variant="outline"
+                        className="w-full sm:w-auto"
                         disabled={isSubmitting}
                         onClick={() => {
                           setShowRejectForm(false);
@@ -260,6 +272,7 @@ export default function RestaurantReviewDialog({
                       <Button
                         type="button"
                         variant="destructive"
+                        className="w-full sm:w-auto"
                         disabled={isSubmitting}
                         onClick={handleReject}
                       >
