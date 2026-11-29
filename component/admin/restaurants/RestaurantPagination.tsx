@@ -76,26 +76,26 @@ export default function RestaurantPagination({
           <ChevronRight className="h-4 w-4" />
         </Button> */}
         <div className="flex items-center gap-2">
-        <p className="mr-2 text-sm text-muted-foreground font-bold">
-          Page {currentPage} of {totalPages}
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage <= 1}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage >= totalPages}
-        >
-          Next
-        </Button>
-      </div>
+          <p className="mr-2 text-sm text-muted-foreground font-bold">
+            Page {currentPage} of {totalPages}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+          >
+            Next
+          </Button>
+        </div>
       </div>
     </div>
   );
