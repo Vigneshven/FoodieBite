@@ -90,7 +90,7 @@ export default function CartPage() {
   return (
     <div className="space-y-5">
       <CartHeader itemsCount={itemsCount} onClearCart={handleCartClear} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <CartItemList
           items={cartItems}
           onIncrease={increaseQty}

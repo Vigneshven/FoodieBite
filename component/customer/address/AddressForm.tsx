@@ -62,7 +62,7 @@ export default function AddressForm({
         <div>
           <h2>Contact Information</h2>
         </div>
-        <div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label className="mb-2 text-sm font-medium">Full Name</Label>
             <Input
@@ -91,7 +91,7 @@ export default function AddressForm({
         </div>
       </section>
 
-      <div className="border-t-2 m-[20] w-[650]" />
+      <div className="my-6 w-full border-t-2" />
 
       <section className="space-y-4">
         <div className="mt-1">
@@ -168,7 +168,7 @@ export default function AddressForm({
           />
         </div>
       </section>
-      <div className="border-t-2 m-[20] w-[650]" />
+      <div className="my-6 w-full border-t-2" />
       <section className="space-y-4">
         <div>
           <h2>Address Type</h2>

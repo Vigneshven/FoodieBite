@@ -17,7 +17,7 @@ import {
 import { logout } from "@/api/api";
 import { toast } from "sonner";
 
-const navigation = [
+export const customerNavigation = [
   {
     title: "Overview",
     href: "/customer",
@@ -88,7 +88,7 @@ export default function CustomerSidebar() {
         </p>
 
         <nav className="space-y-2">
-          {navigation.map((item) => {
+          {customerNavigation.map((item) => {
             const Icon = item.icon;
 
             const isActive =

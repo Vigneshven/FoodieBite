@@ -168,7 +168,7 @@ export default function AddPaymentMethod() {
               <input
                 {...register("upiId")}
                 placeholder="***@upi"
-                className="w-1/4 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
+                className="w-full max-w-md rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
               />
               {errors.upiId && (
                 <p className="mt-1 text-sm text-red-500">
@@ -181,53 +181,53 @@ export default function AddPaymentMethod() {
           {selectType === "card" && (
             <div className="space-y-4">
               <div className="flex gap-2 items-center justify-center w-full">
-                <Label className="w-36 mb-2 block text-sm font-bold text-gray-700">
+                <Label className="mb-2 block w-24 shrink-0 text-sm font-bold text-gray-700 sm:w-36">
                   CardHolder Name
                 </Label>
                 <input
                   {...register("cardHolderName")}
                   placeholder="Name on card"
-                  className="rounded-lg border brder-gray-400 px-4 py-3 text-sm outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
                 />
               </div>
               {errors.cardHolderName && (
-                <p className="mt-1 pl-40 text-sm text-center text-red-500">
+                <p className="mt-1 text-center text-sm text-red-500">
                   {errors.cardHolderName.message}
                 </p>
               )}
               <div className="flex gap-2 items-center justify-center w-full">
-                <Label className="w-36 mb-2 block text-sm font-medium text-gray-700">
+                <Label className="mb-2 block w-24 shrink-0 text-sm font-medium text-gray-700 sm:w-36">
                   Card Number
                 </Label>
                 <input
                   {...register("cardNumber")}
                   placeholder="Number on card"
-                  className="rounded-lg border brder-gray-400 px-4 py-3 text-sm outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
                 />
               </div>
               {errors.cardNumber && (
-                <p className="mt-1 pl-40 text-sm text-center text-red-500">
+                <p className="mt-1 text-center text-sm text-red-500">
                   {errors.cardNumber.message}
                 </p>
               )}
               <div className="space-y-4">
                 <div className="flex gap-2 items-center justify-center w-full">
-                  <Label className="w-36 mb-2 block text-sm font-medium text-gray-700">
+                  <Label className="mb-2 block w-24 shrink-0 text-sm font-medium text-gray-700 sm:w-36">
                     Expiry Date
                   </Label>
                   <input
                     {...register("expiry")}
                     placeholder="MM/YY"
-                    className="rounded-lg border brder-gray-400 px-4 py-3 text-sm outline-none"
+                    className="min-w-0 flex-1 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
                   />
                 </div>
                 {errors.expiry && (
-                  <p className="mt-1 pl-40 text-center text-sm text-red-500">
+                  <p className="mt-1 text-center text-sm text-red-500">
                     {errors.expiry.message}
                   </p>
                 )}
                 <div className="flex gap-2 items-center justify-center w-full">
-                  <Label className="w-36 mb-2 block text-sm font-medium text-gray-700">
+                  <Label className="mb-2 block w-24 shrink-0 text-sm font-medium text-gray-700 sm:w-36">
                     CVV
                   </Label>
                   <input
@@ -236,10 +236,10 @@ export default function AddPaymentMethod() {
                     type={showCardDetails ? "text" : "password"}
                     inputMode="numeric"
                     maxLength={3}
-                    className="rounded-lg border brder-gray-400 px-4 py-3 text-sm outline-none"
+                    className="min-w-0 flex-1 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
                   />
                 </div>
-                <div className="flex justify-center ml-30">
+                <div className="flex justify-center sm:ml-30">
                   <Button
                     type="button"
                     variant="outline"
@@ -265,7 +265,7 @@ export default function AddPaymentMethod() {
               </Label>
               <select
                 {...register("bank")}
-                className="w-1/4 rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
+                className="w-full max-w-md rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
               >
                 <option value="">Choose Bank</option>
                 <option value="SBI">SBI</option>
@@ -289,7 +289,7 @@ export default function AddPaymentMethod() {
               </Label>
               <select
                 {...register("wallet")}
-                className="w-1/4 rounded-lg border brder-gray-400 px-4 py-3 text-sm outline-none"
+                className="w-full max-w-md rounded-lg border border-gray-400 px-4 py-3 text-sm outline-none"
               >
                 <option value="">Choose Wallet</option>
                 <option value="Paytm">Paytm</option>
@@ -304,7 +304,7 @@ export default function AddPaymentMethod() {
             </div>
           )}
 
-          <div className="border-t border-gray-100 pt-1 w-50">
+          <div className="w-full border-t border-gray-100 pt-4">
             <Label className="flex cursor-pointer items-center gap-3 text-sm text-gray-700">
               <input
                 type="checkbox"
