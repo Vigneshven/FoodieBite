@@ -36,7 +36,7 @@ const stats = [
 
 export default function DeliveryOrderStats() {
   return (
-    <div className="grid gap-4 sm:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {stats.map((stat) => {
         const Icon = stat.icon;
 

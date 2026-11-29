@@ -54,14 +54,14 @@ export default function EarningsOverview() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
             <CardTitle>Earnings Overview</CardTitle>
             <CardDescription>
               Track your delivery earnings over time.
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               size="sm"
               variant={period === "weekly" ? "default" : "outline"}

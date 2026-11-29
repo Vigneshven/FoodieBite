@@ -13,7 +13,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-const navigation = [
+export const deliveryNavigation = [
   {
     title: "Dashboard",
     href: "/deliverypartner/dashboard",
@@ -39,7 +39,7 @@ const navigation = [
 export default function DeliverySidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const activeHref = navigation
+  const activeHref = deliveryNavigation
     .filter(
       (nav) => pathname === nav.href || pathname.startsWith(`${nav.href}/`),
     )
@@ -79,7 +79,7 @@ export default function DeliverySidebar() {
         </p>
 
         <nav className="space-y-2">
-          {navigation.map((item) => {
+          {deliveryNavigation.map((item) => {
             const Icon = item.icon;
 
             const isActive = item.href === activeHref;

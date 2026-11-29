@@ -7,14 +7,14 @@ export default function EarningsPageHeader() {
   const [dateRange, setDateRange] = useState("all");
 
   return (
-    <div className="flex items-center justify-between">
-      <div>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight">Earnings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Track your delivery income and payout transactions.
         </p>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 rounded-lg border px-3">
           <CalendarDays className="size-4 text-muted-foreground" />
           <select

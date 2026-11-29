@@ -63,7 +63,7 @@ export default function NewDeliveryRequests() {
   };
 
   return (
-    <Card className="min-w-3xl">
+    <Card className="w-full min-w-0">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <CardTitle>New Delivery Requests</CardTitle>

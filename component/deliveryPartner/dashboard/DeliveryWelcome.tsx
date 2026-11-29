@@ -16,7 +16,7 @@ export default function DeliveryWelcome({
         <h1 className="text-2xl font-bold">Good morning, {partnerName}!</h1>
 
         <p className="text-sm text-muted-foreground">
-          Here's your delivery overview for today.
+          Here&apos;s your delivery overview for today.
         </p>
       </div>
       <Badge
