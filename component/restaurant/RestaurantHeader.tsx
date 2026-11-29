@@ -1,20 +1,25 @@
 "use client";
 
 import { Bell, ChevronDown, Search } from "lucide-react";
+import MobileNavSheet from "../MobileNavSheet";
+import { restaurantNavigation } from "./RestaurantSidebar";
 
 export default function RestaurantHeader() {
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="text-lg font-bold text-gray-900 sm:text-xl">
-          Restaurant Owner Dashboard
-        </h1>
+      <div className="flex min-w-0 items-center gap-3">
+        <MobileNavSheet label="Restaurant Menu" items={restaurantNavigation} />
+        <div className="min-w-0">
+          <h1 className="text-base leading-tight font-bold text-gray-900 sm:text-xl">
+            Restaurant Owner Dashboard
+          </h1>
 
-        <p className="hidden text-sm text-gray-500 sm:block">
-          Welcome back! Ready for add foods,menu and categories
-        </p>
+          <p className="hidden text-sm text-gray-500 sm:block">
+            Welcome back! Ready for add foods,menu and categories
+          </p>
+        </div>
       </div>
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex shrink-0 items-center gap-3 sm:gap-5">
         <div className="hidden items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 md:flex">
           <Search size={18} className="text-gray-400" />
 
