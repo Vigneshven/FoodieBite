@@ -1,0 +1,86 @@
+import { rootAgent } from "@/backend/agent/agent";
+import { isFinalResponse, Runner } from "@google/adk";
+import {
+  initializeSessionService,
+  sessionService,
+} from "@/backend/agent/sessionService";
+import { randomUUID } from "node:crypto";
+
+const APP_NAME = "foodiebite";
+
+const runner = new Runner({
+  appName: APP_NAME,
+  agent: rootAgent,
+  sessionService,
+});
+
+let initializationPromise: Promise<void> | null = null;
+
+async function ensureInitialized() {
+  if (!initializationPromise) {
+    initializationPromise = initializeSessionService();
+  }
+  await initializationPromise;
+}
+
+export async function createConversation(userId: string) {
+  await ensureInitialized();
+
+  const sessionId = randomUUID();
+
+  await sessionService.createSession({
+    appName: APP_NAME,
+    userId,
+    sessionId,
+  });
+
+  return sessionId;
+}
+
+export async function sendMessage(
+  userId: string,
+  sessionId: string,
+  message: { text: string },
+) {
+  await ensureInitialized();
+
+  const session = await sessionService.getSession({
+    appName: APP_NAME,
+    userId,
+    sessionId,
+  });
+
+  if (!session) {
+    throw new Error(
+      `Session not found for userId: ${userId}, sessionId: ${sessionId}`,
+    );
+  }
+  const responseParts: string[] = [];
+
+  for await (const event of runner.runAsync({
+    userId,
+    sessionId,
+    newMessage: { parts: [{ text: message.text }] },
+  })) {
+    if (isFinalResponse(event)) {
+      for (const part of event.content?.parts ?? []) {
+        if (part.text) {
+          responseParts.push(part.text);
+        }
+      }
+    }
+  }
+
+  return { sessionId, response: responseParts.join(" ") };
+}
+
+export async function getConversations(userId: string) {
+  await ensureInitialized();
+
+  const result = await sessionService.listSessions({
+    appName: APP_NAME,
+    userId,
+  });
+
+  return result;
+}

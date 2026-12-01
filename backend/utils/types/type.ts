@@ -1,7 +1,7 @@
 // apiresponse
 
 export type SuccessResponseData<T> = {
-  message: string;
+  message?: string;
   data?: T;
   statusCode?: number;
 };
