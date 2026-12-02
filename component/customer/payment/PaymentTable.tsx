@@ -24,7 +24,7 @@ export type CustomerPayment = {
   date: string;
   paymentMethod: "UPI" | "Cash on delivery" | "Card";
   amount: number;
-  status: "All" | "Paid" | "Pending" | "Failed" | "Refunded";
+  status: "Paid" | "Pending" | "Failed" | "Refunded";
 };
 
 type PaymentTableProps = {
@@ -104,7 +104,7 @@ export default function PaymentTable({
                           <MoreHorizontal />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
-                          <DropdownMenuItem align="end">
+                          <DropdownMenuItem>
                             <Eye className="mr-2 h-4 w-4" />
                             <Link href={`/customer/payments/${payment.id}`}>
                               View Details

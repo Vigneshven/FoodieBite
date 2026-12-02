@@ -45,7 +45,7 @@ export default function AddressForm({
     defaultValues: {
       fullName: initialAddress?.fullName ?? "",
       phone: initialAddress?.phone ?? "",
-      type: initialAddress?.type ?? "home",
+      type: initialAddress?.type === "other" ? "others" : (initialAddress?.type ?? "home"),
       addressLine: initialAddress?.addressLine ?? "",
       area: initialAddress?.area ?? "",
       city: initialAddress?.city ?? "",
