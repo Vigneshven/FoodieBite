@@ -7,6 +7,7 @@ import {
 import { randomUUID } from "node:crypto";
 import {
   createConversationModel,
+  deleteConversationModel,
   getConversationsModel,
   updateConversationTitleModel,
 } from "@/backend/model/ai/conversationModel";
@@ -131,4 +132,30 @@ export async function getConversationMessage(
     .filter((message) => message.content !== "");
 
   return messages;
+}
+
+export async function deleteConversation(userId: string, sessionId: string) {
+  await ensureInitialized();
+
+  const session = await sessionService.getSession({
+    appName: APP_NAME,
+    userId,
+    sessionId,
+  });
+
+  if (!session) {
+    throw new Error("Conversation not found");
+  }
+
+  await sessionService.deleteSession({
+    appName: APP_NAME,
+    userId,
+    sessionId,
+  });
+
+  await deleteConversationModel(sessionId, Number(userId));
+
+  return {
+    message: "Conversation deleted successfully",
+  };
 }

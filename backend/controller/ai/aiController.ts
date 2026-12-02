@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   createConversation,
+  deleteConversation,
   getConversationMessage,
   getConversations,
   sendMessage,
@@ -120,6 +121,36 @@ export async function getConversationMessageController(
     return errorResponse(res, {
       statusCode: 500,
       message: "Unable to fetch conversation messages",
+    });
+  }
+}
+
+export async function deleteConversationController(
+  req: Request,
+  res: Response,
+) {
+  try {
+    const userId = String(req.id);
+    const sessionId = req.params.sessionId;
+
+    if (typeof sessionId !== "string") {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: "Invalid sessionId",
+      });
+    }
+
+    await deleteConversation(userId, sessionId);
+
+    return successResponse(res, {
+      statusCode: 200,
+      message: "Conversation deleted successfully",
+    });
+  } catch (error) {
+    console.log(error);
+    return errorResponse(res, {
+      statusCode: 500,
+      message: "Unable to delete conversation",
     });
   }
 }

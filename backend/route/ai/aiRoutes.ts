@@ -1,5 +1,6 @@
 import {
   createConversationContoller,
+  deleteConversationController,
   getConversationController,
   getConversationMessageController,
   sendMessageController,
@@ -22,5 +23,7 @@ router.get(
 );
 
 router.post("/conversations/:sessionId/messages", sendMessageController);
+
+router.delete("/conversations/:sessionId", deleteConversationController);
 
 export default router;

@@ -77,3 +77,18 @@ export async function getConversationMessages(sessionId: string) {
 
   return result.data;
 }
+
+export async function deleteConversation(sessionId: string) {
+  const res = await fetch(`${BASE_URL}/api/ai/conversations/${sessionId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to delete conversation");
+  }
+
+  return result;
+}

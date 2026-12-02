@@ -2,6 +2,7 @@
 
 import {
   createConversation,
+  deleteConversation,
   getConversationMessages,
   getConversations,
   sendAIMessage,
@@ -16,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Bot, MessageSquare, Plus, Send } from "lucide-react";
+import { Bot, MessageSquare, Plus, Send, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -35,6 +36,7 @@ export default function AIAssistant() {
   const [inputMessage, setInputMessage] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [deletingConversation, setDeletingConversation] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -148,6 +150,46 @@ export default function AIAssistant() {
     }
   }
 
+  async function handleDeleteConversation(sessionId: string) {
+    try {
+      setDeletingConversation(true);
+
+      await deleteConversation(sessionId);
+
+      const updatedConversations = await getConversations();
+
+      const filteredConversations = updatedConversations.filter(
+        (conversation) => conversation.title !== "New conversation",
+      );
+
+      setConversations(filteredConversations);
+
+      if (activeSessionId === sessionId) {
+        if (filteredConversations.length > 0) {
+          const latestConversation = filteredConversations[0];
+
+          setActiveSessionId(latestConversation.sessionId);
+          setLoadingMessages(true);
+
+          const messages = await getConversationMessages(
+            latestConversation.sessionId,
+          );
+
+          setMessages(messages);
+        } else {
+          setActiveSessionId(null);
+          setMessages([]);
+        }
+      }
+      toast.success("Conversation deleted successfully");
+    } catch {
+      toast.error("Unable to delete conversation");
+    } finally {
+      setDeletingConversation(false);
+      setLoadingMessages(false);
+    }
+  }
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -206,20 +248,36 @@ export default function AIAssistant() {
                   </p>
                 ) : (
                   conversations.map((conver) => (
-                    <Button
+                    <div
                       key={conver.id}
-                      variant={
-                        activeSessionId === conver.sessionId
-                          ? "secondary"
-                          : "ghost"
-                      }
-                      className="h-auto w-full justify-start gap-3 py-3"
-                      onClick={() => handleSelectConversation(conver.sessionId)}
+                      className="group flex items-center gap-1"
                     >
-                      <MessageSquare className="h-4 w-4 shrink-0" />
+                      <Button
+                        variant={
+                          activeSessionId === conver.sessionId
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        className="h-auto min-w-0 flex-1 justify-start gap-3 py-3"
+                        onClick={() =>
+                          handleSelectConversation(conver.sessionId)
+                        }
+                      >
+                        <MessageSquare className="h-4 w-4 shrink-0" />
+                        <span className="truncate text-sm">{conver.title}</span>
+                      </Button>
 
-                      <span className="truncate text-sm">{conver.title}</span>
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => {
+                          handleDeleteConversation(conver.sessionId);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   ))
                 )}
               </div>
