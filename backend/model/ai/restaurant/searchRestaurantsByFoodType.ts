@@ -19,6 +19,13 @@ export async function searchRestaurantsByFoodType({
       cuisines: true,
       city: true,
       image: true,
+      phone: true,
+      streetAddress: true,
+      landmark: true,
+      state: true,
+      postalCode: true,
+
+      openingHours: true,
     },
   });
 

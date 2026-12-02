@@ -29,6 +29,6 @@ export type SendMessageResponse = {
   message?: string;
   data: {
     sessionId: string;
-    responseParts: string;
+    response: string;
   };
 };

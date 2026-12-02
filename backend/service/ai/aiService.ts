@@ -84,3 +84,36 @@ export async function getConversations(userId: string) {
 
   return result;
 }
+
+export async function getConversationMessage(
+  userId: string,
+  sessionId: string,
+) {
+  await ensureInitialized();
+
+  const session = await sessionService.getSession({
+    appName: APP_NAME,
+    userId,
+    sessionId,
+  });
+
+  if (!session) {
+    throw new Error("Conversation not found");
+  }
+
+  const messages = session.events
+    .filter((event) => {
+      return event.content?.role === "user" || event.content?.role === "model";
+    })
+    .map((event) => ({
+      role: event.content?.role === "user" ? "user" : "assistant",
+      content:
+        event.content?.parts
+          ?.map((part) => part.text)
+          .filter((text) => text)
+          .join("") ?? "",
+    }))
+    .filter((message) => message.content !== "");
+
+  return messages;
+}

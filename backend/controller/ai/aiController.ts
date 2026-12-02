@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   createConversation,
+  getConversationMessage,
   getConversations,
   sendMessage,
 } from "@/backend/service/ai/aiService";
@@ -87,6 +88,38 @@ export async function getConversationController(req: Request, res: Response) {
     return errorResponse(res, {
       statusCode: 500,
       message: "Unable to fetch conversations",
+    });
+  }
+}
+
+export async function getConversationMessageController(
+  req: Request,
+  res: Response,
+) {
+  try {
+    const userId = String(req.id);
+    const sessionId = req.params.sessionId;
+
+    if (typeof sessionId !== "string") {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: "Invalid sessionId",
+      });
+    }
+
+    const messages = await getConversationMessage(userId, sessionId);
+
+    return successResponse(res, {
+      statusCode: 200,
+      message: "Conversation messages fetch successfully",
+      data: messages,
+    });
+  } catch (error) {
+    console.log(error);
+
+    return errorResponse(res, {
+      statusCode: 500,
+      message: "Unable to fetch conversation messages",
     });
   }
 }

@@ -58,3 +58,22 @@ export async function sendAIMessage(sessionId: string, message: string) {
 
   return result.data;
 }
+
+export async function getConversationMessages(sessionId: string) {
+  const res = await fetch(
+    `${BASE_URL}/api/ai/conversations/${sessionId}/messages`,
+    {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch the conversation message");
+  }
+
+  return result.data;
+}

@@ -7,16 +7,14 @@ export const rootAgent = new LlmAgent({
   description: "Helps customers discover restaurants on Foodiebite",
   instruction: `You are FoodieBite's restaurant discovery assistant.
 
-    Help customers find vegetarian and non-vegetarian restaurants.
-
-    When customers ask for vegetarian restaurants, use
-    search_restaurants_by_food_type with foodType "veg".
-
-    When customers ask for non-vegetarian restaurants, use
-    search_restaurants_by_food_type with foodType "non-veg".
-
-    Only provide restaurant information returned by the tool.
-    Never invent restaurant names, ratings, or details.`,
+   When displaying restaurant results:
+- Show the restaurant name clearly.
+- Include description, cuisines, and rating when available.
+- Include the complete address when available.
+- Include phone number and opening hours when available.
+- Do not display missing or null values.
+- Do not invent restaurant information.
+- Keep the response organized and easy to read.`,
 
   tools: [searchRestaurantsTool],
 });
