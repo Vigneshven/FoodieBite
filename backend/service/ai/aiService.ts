@@ -5,6 +5,12 @@ import {
   sessionService,
 } from "@/backend/agent/sessionService";
 import { randomUUID } from "node:crypto";
+import {
+  createConversationModel,
+  getConversationsModel,
+  updateConversationTitleModel,
+} from "@/backend/model/ai/conversationModel";
+import { generateConversationTitle } from "@/backend/utils/ai/generateConversationTitle";
 
 const APP_NAME = "foodiebite";
 
@@ -28,11 +34,15 @@ export async function createConversation(userId: string) {
 
   const sessionId = randomUUID();
 
+  console.log("New conversation created:", sessionId);
+
   await sessionService.createSession({
     appName: APP_NAME,
     userId,
     sessionId,
   });
+
+  await createConversationModel(sessionId, Number(userId));
 
   return sessionId;
 }
@@ -71,18 +81,23 @@ export async function sendMessage(
     }
   }
 
+  const title = generateConversationTitle(message.text);
+
+  console.log("Title update requested:");
+  console.log("Session ID:", sessionId);
+  console.log("Generated title:", title);
+
+  await updateConversationTitleModel(sessionId, title);
+
   return { sessionId, response: responseParts.join(" ") };
 }
 
 export async function getConversations(userId: string) {
   await ensureInitialized();
 
-  const result = await sessionService.listSessions({
-    appName: APP_NAME,
-    userId,
-  });
+  const conversations = await getConversationsModel(Number(userId));
 
-  return result;
+  return conversations;
 }
 
 export async function getConversationMessage(

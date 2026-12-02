@@ -1,4 +1,4 @@
-import { searchRestaurantsByFoodType } from "@/backend/model/ai/restaurant/searchRestaurantsByFoodType";
+import { searchRestaurantsByFoodType } from "@/backend/model/ai/restaurantTool/searchRestaurantsByFoodType";
 import { FunctionTool } from "@google/adk";
 import z from "zod";
 

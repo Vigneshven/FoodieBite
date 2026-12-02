@@ -1,19 +1,13 @@
 export type ConversationSession = {
-  id: string;
-  appName: string;
-  userId: string;
-  state: Record<string, unknown>;
-  events: unknown[];
-  lastUpdateTime: number;
+  id: number;
+  sessionId: string;
+  customerId: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
-export type ConversationListData = {
-  sessions: ConversationSession[];
-  page: number;
-  limit: number;
-  totalItems: number;
-  totalPages: number;
-};
+export type ConversationListData = ConversationSession[];
 
 export type CreateConversationResponse = {
   message: string;

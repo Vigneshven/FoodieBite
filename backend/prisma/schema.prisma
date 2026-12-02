@@ -23,6 +23,7 @@ model customers {
   restaurant               restaurants?
   invitationAcceptanceJobs invitation_acceptance_jobs[]
   notifications            notifications[]              @relation("NotificationRecipient")
+  aiConversations          ai_conversations[]
 }
 
 model restaurants {
@@ -188,4 +189,19 @@ model notifications {
   recipient customers @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, isRead, createdAt])
+}
+
+// for aiconversation to change title
+
+model ai_conversations {
+  id         Int      @id @default(autoincrement())
+  sessionId  String   @unique @db.VarChar(255)
+  customerId Int
+  title      String   @db.VarChar(255)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer customers @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, updatedAt])
 }
