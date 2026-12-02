@@ -112,31 +112,42 @@ export default function AIAssistant() {
   async function handleSendMessage() {
     const message = inputMessage.trim();
 
-    console.log("Active session ID:", activeSessionId);
-    console.log("Sending message:", message);
-
-    if (!message || !activeSessionId || sendingMessage) {
+    if (!message || sendingMessage || loadingMessages) {
       return;
     }
 
-    const userMessage: ChatMessage = {
-      role: "user",
-      content: message,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    setInputMessage("");
     try {
       setSendingMessage(true);
-      const result = await sendAIMessage(activeSessionId, message);
-      const assistentMessage: ChatMessage = {
+      const sessionId = activeSessionId || (await createConversation());
+
+      if (!activeSessionId) {
+        setActiveSessionId(sessionId);
+      }
+
+      const userMessage: ChatMessage = {
+        role: "user",
+        content: message,
+      };
+
+      setMessages((prev) => [...prev, userMessage]);
+      setInputMessage("");
+
+      const result = await sendAIMessage(sessionId, message);
+
+      const assistantMessage: ChatMessage = {
         role: "assistant",
         content: result.response,
       };
 
-      setMessages((prev) => [...prev, assistentMessage]);
+      setMessages((prev) => [...prev, assistantMessage]);
+
       const updatedConversations = await getConversations();
-      setConversations(updatedConversations);
+
+      setConversations(
+        updatedConversations.filter(
+          (conversation) => conversation.title !== "New conversation",
+        ),
+      );
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -207,7 +218,7 @@ export default function AIAssistant() {
         <Bot className="h-10 w-10" />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-150 max-h-screen w-[90vw] max-w-3xl sm:max-w-3xl flex-col gap-0 overflow-hidden p-0">
+        <DialogContent className="flex h-150 max-h-screen w-[90vw] max-w-3xl sm:max-w-5xl flex-col gap-0 overflow-hidden p-0">
           {" "}
           <DialogHeader className="border-b bg-orange-600 px-5 py-4 text-primary-foreground">
             <div className="flex items-center gap-3">
@@ -274,6 +285,7 @@ export default function AIAssistant() {
                         onClick={() => {
                           handleDeleteConversation(conver.sessionId);
                         }}
+                        disabled={deletingConversation}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -312,7 +324,7 @@ export default function AIAssistant() {
                     className={`flex ${messages.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-xl p-4 text-sm ${messages.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                      className={`max-w-[85%] rounded-xl p-4 text-sm ${messages.role === "user" ? "bg-gray-200 font-bold" : "bg-orange-500 text-orange-50 font-bold"}`}
                     >
                       {messages.role === "assistant" ? (
                         <div className="prose prose-sm max-w-none wrap-break-word">
@@ -337,23 +349,21 @@ export default function AIAssistant() {
                     placeholder="Ask me anything..."
                     value={inputMessage}
                     onChange={(event) => setInputMessage(event.target.value)}
-                    disabled={!activeSessionId || sendingMessage}
+                    disabled={sendingMessage || loadingMessages}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         event.preventDefault();
                         handleSendMessage();
                       }
                     }}
+                    className="p-5 outline-none bg-card placeholder:font-bold border-gray-400"
                   />
 
                   <Button
                     size="icon"
                     onClick={handleSendMessage}
                     disabled={
-                      !activeSessionId ||
-                      !inputMessage ||
-                      sendingMessage ||
-                      loadingMessages
+                      !inputMessage.trim() || sendingMessage || loadingMessages
                     }
                   >
                     <Send className="h-4 w-4" />
