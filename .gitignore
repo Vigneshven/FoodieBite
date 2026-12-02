@@ -43,7 +43,10 @@ yarn-error.log*
 next-env.d.ts
 
 /.vscode
+/.opencode
 
 # Ignore all jpg files inside the restaurant upload directories
 backend/public/uploads/restaurants/image/*.jpg
 backend/public/uploads/restaurants/logo/*.jpg
+
+AGENTS.md
