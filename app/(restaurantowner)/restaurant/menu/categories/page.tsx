@@ -1,78 +1,85 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import {
+  createMyMenuCategory,
+  deleteMyMenuCategory,
+  getMyMenuCategories,
+  updateMyMenuCategory,
+} from "@/api/restaurantOwner/api";
+
+import { MenuCategory } from "@/api/restaurantOwner/type/types";
+
 import CategoryDeleteDialog from "@/component/restaurant/menu/categories/CategoryDeleteDialog";
 import CategoryFilters from "@/component/restaurant/menu/categories/CategoryFilters";
 import CategoryForm from "@/component/restaurant/menu/categories/CategoryForm";
 import CategoryStats from "@/component/restaurant/menu/categories/CategoryStats";
-import CategoryTable, {
-  Category,
-} from "@/component/restaurant/menu/categories/CategoryTable";
-import type { CategoryFormValues } from "@/component/restaurant/menu/categories/CategoryForm";
-import { useState } from "react";
+import CategoryTable from "@/component/restaurant/menu/categories/CategoryTable";
 
-const initialCategories: Category[] = [
-  {
-    id: "1",
-    name: "Main Course",
-    description: "Main meals and special dishes",
-    dishCount: 15,
-    status: "Active",
-    createdAt: "Nov 15, 2026",
-  },
-  {
-    id: "2",
-    name: "Desserts",
-    description: "Sweet dishes and desserts",
-    dishCount: 8,
-    status: "Inactive",
-    createdAt: "Nov 15, 2026",
-  },
-];
+import type { CategoryFormValues } from "@/component/restaurant/menu/categories/CategoryForm";
 
 export default function CategoriesPage() {
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All");
+  const [loading, setLoading] = useState(true);
+
   const [openForm, setOpenForm] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+  const [selectedCategory, setSelectedCategory] = useState<MenuCategory | null>(
     null,
   );
-  const [categories, setCategories] = useState(initialCategories);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(
+  const [categoryToDelete, setCategoryToDelete] = useState<MenuCategory | null>(
     null,
   );
 
-  const handleEdit = (category: Category) => {
-    setSelectedCategory(category);
-    setOpenForm(true);
-  };
+  const fetchCategories = useCallback(async () => {
+    try {
+      setLoading(true);
 
-  const handleSaveCategory = (values: CategoryFormValues) => {
-    if (selectedCategory) {
-      setCategories((prev) =>
-        prev.map((category) =>
-          category.id === selectedCategory.id
-            ? { ...category, ...values }
-            : category,
-        ),
-      );
-    } else {
-      setCategories((prev) => [
-        ...prev,
-        {
-          id: Date.now().toString(),
-          ...values,
-          dishCount: 0,
-          createdAt: new Date().toLocaleDateString("en-IN", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-        },
-      ]);
+      const data = await getMyMenuCategories();
+      setCategories(data);
+    } catch (error) {
+      toast.error("Failed to load categories");
+    } finally {
+      setLoading(false);
     }
-    setSelectedCategory(null);
+  }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
+
+  const filteredCategories = useMemo(() => {
+    return categories.filter((category) =>
+      category.name.toLowerCase().includes(search.toLowerCase().trim()),
+    );
+  }, [categories, search]);
+
+  const categoriesWithDishes = categories.filter(
+    (category) => (category._count?.menuItems ?? 0) > 0,
+  ).length;
+
+  const emptyCategories = categories.length - categoriesWithDishes;
+
+  const handleSaveCategory = async (values: CategoryFormValues) => {
+    try {
+      if (selectedCategory) {
+        await updateMyMenuCategory(selectedCategory.id, values);
+        toast.success("Category updated successfully");
+      } else {
+        await createMyMenuCategory(values);
+        toast.success("Category created successfully");
+      }
+
+      setSelectedCategory(null);
+      await fetchCategories();
+    } catch (error) {
+      toast.error("Unable to save category");
+      throw error;
+    }
   };
 
   const handleAddCategory = () => {
@@ -80,19 +87,30 @@ export default function CategoriesPage() {
     setOpenForm(true);
   };
 
-  const handleDeleteClick = (category: Category) => {
+  const handleEdit = (category: MenuCategory) => {
+    setSelectedCategory(category);
+    setOpenForm(true);
+  };
+
+  const handleDeleteClick = (category: MenuCategory) => {
     setCategoryToDelete(category);
     setDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!categoryToDelete) return;
 
-    setCategories((prev) =>
-      prev.filter((category) => category.id !== categoryToDelete.id),
-    );
+    try {
+      await deleteMyMenuCategory(categoryToDelete.id);
 
-    setCategoryToDelete(null);
+      toast.success("Category deleted successfully");
+
+      setCategoryToDelete(null);
+      await fetchCategories();
+    } catch (error) {
+      toast.error("Unable to delete category");
+      throw error;
+    }
   };
 
   return (
@@ -105,38 +123,42 @@ export default function CategoriesPage() {
       </div>
 
       <CategoryStats
-        totalCategories={12}
-        activeCategories={10}
-        inactiveCategories={2}
+        totalCategories={categories.length}
+        categoriesWithDishes={categoriesWithDishes}
+        emptyCategories={emptyCategories}
       />
+
       <CategoryFilters
         search={search}
         setSearch={setSearch}
-        status={status}
-        setStatus={setStatus}
         onAddCategory={handleAddCategory}
       />
-      <CategoryTable
-        categories={categories}
-        onEdit={handleEdit}
-        onDelete={handleDeleteClick}
+
+      {loading ? (
+        <div className="py-12 text-center text-muted-foreground">
+          Loading categories...
+        </div>
+      ) : (
+        <CategoryTable
+          categories={filteredCategories}
+          onEdit={handleEdit}
+          onDelete={handleDeleteClick}
+        />
+      )}
+
+      <CategoryForm
+        open={openForm}
+        onOpenChange={setOpenForm}
+        category={selectedCategory}
+        onSubmit={handleSaveCategory}
       />
-      {openForm && (
-        <CategoryForm
-          open={openForm}
-          onOpenChange={setOpenForm}
-          category={selectedCategory}
-          onSubmit={handleSaveCategory}
-        />
-      )}
-      {deleteDialogOpen && (
-        <CategoryDeleteDialog
-          open={deleteDialogOpen}
-          onOpenChange={setDeleteDialogOpen}
-          categoryName={categoryToDelete?.name ?? ""}
-          onConfirm={handleConfirmDelete}
-        />
-      )}
+
+      <CategoryDeleteDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        categoryName={categoryToDelete?.name ?? ""}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

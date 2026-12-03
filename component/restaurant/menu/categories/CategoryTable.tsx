@@ -34,6 +34,7 @@ export default function CategoryTable({
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
+
         <TableBody>
           {categories.length > 0 ? (
             categories.map((category) => (
@@ -60,8 +61,6 @@ export default function CategoryTable({
                   })}
                 </TableCell>
 
-                <TableCell>{category.createdAt}</TableCell>
-
                 <TableCell>
                   <div className="flex justify-end gap-2">
                     <Button
@@ -86,7 +85,7 @@ export default function CategoryTable({
           ) : (
             <TableRow>
               <TableCell
-                colSpan={6}
+                colSpan={4}
                 className="h-32 text-center text-muted-foreground"
               >
                 No categories found.

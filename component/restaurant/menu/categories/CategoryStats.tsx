@@ -1,16 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, FolderOpen, FolderX } from "lucide-react";
+import { FolderOpen, Utensils, FolderX } from "lucide-react";
 
 type CategoryStatsProps = {
   totalCategories: number;
-  activeCategories: number;
-  inactiveCategories: number;
+  categoriesWithDishes: number;
+  emptyCategories: number;
 };
 
 export default function CategoryStats({
   totalCategories,
-  activeCategories,
-  inactiveCategories,
+  categoriesWithDishes,
+  emptyCategories,
 }: CategoryStatsProps) {
   const stats = [
     {
@@ -21,17 +21,17 @@ export default function CategoryStats({
       iconStyle: "bg-blue-100 text-blue-600",
     },
     {
-      title: "Active Categories",
-      value: activeCategories,
-      icon: CheckCircle2,
-      description: "Currently available",
+      title: "Categories With Dishes",
+      value: categoriesWithDishes,
+      icon: Utensils,
+      description: "Categories containing menu items",
       iconStyle: "bg-green-100 text-green-600",
     },
     {
-      title: "Inactive Categories",
-      value: inactiveCategories,
+      title: "Empty Categories",
+      value: emptyCategories,
       icon: FolderX,
-      description: "Currently unavailable",
+      description: "Categories without menu items",
       iconStyle: "bg-orange-100 text-orange-600",
     },
   ];
@@ -51,7 +51,7 @@ export default function CategoryStats({
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
+              <div className="text-2xl font-bold">{stat.value ?? 0}</div>
 
               <p className="mt-1 text-xs text-muted-foreground">
                 {stat.description}

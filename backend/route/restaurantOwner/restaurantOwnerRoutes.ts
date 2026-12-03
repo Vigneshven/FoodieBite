@@ -17,6 +17,7 @@ import {
   getMyRestaurant,
   updateMyRestaurant,
 } from "@/backend/controller/restaurantOwner/restaurantController";
+import { menuItemUpload } from "@/backend/middleware/menuItemUploads";
 import { requireAuth } from "@/backend/middleware/requireAuth";
 import { requireRole } from "@/backend/middleware/requireRole";
 import { restaurantUpload } from "@/backend/middleware/restaurantUploads";
@@ -124,6 +125,24 @@ router.delete(
   requireAuth,
   requireRole("restaurant_owner"),
   deleteMyMenuItem,
+);
+
+// menu items
+
+router.post(
+  "/menu",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  menuItemUpload.single("image"),
+  createMyMenuItem,
+);
+
+router.patch(
+  "/menu/:id",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  menuItemUpload.single("image"),
+  updateMenuItems,
 );
 
 export default router;

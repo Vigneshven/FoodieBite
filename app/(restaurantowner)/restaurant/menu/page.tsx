@@ -3,12 +3,14 @@
 import {
   createMyMenuItem,
   deleteMyMenuItem,
+  getMyMenuCategories,
   getMyMenuItems,
   updateMyMenuItem,
 } from "@/api/restaurantOwner/api";
 
 import {
   CreateMenuItemData,
+  MenuCategory,
   UpdateMenuItemData,
 } from "@/api/restaurantOwner/type/types";
 
@@ -27,6 +29,7 @@ import { toast } from "sonner";
 
 export default function MenuItemsPage() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -44,22 +47,26 @@ export default function MenuItemsPage() {
     null,
   );
 
-  const categories = ["Starters", "Main Course", "Desserts", "Beverages"];
-
-  const fetchMenuItems = async () => {
+  const fetchMenuData = async () => {
     try {
       setLoading(true);
-      const data = await getMyMenuItems();
-      setMenuItems(data);
+
+      const [menuItemsData, categoriesData] = await Promise.all([
+        getMyMenuItems(),
+        getMyMenuCategories(),
+      ]);
+
+      setMenuItems(menuItemsData);
+      setCategories(categoriesData);
     } catch {
-      toast.error("Failed to fetch menu items");
+      toast.error("Failed to fetch menu data");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void fetchMenuItems();
+    void fetchMenuData();
   }, []);
 
   const filteredMenuItems = menuItems.filter((item) => {
@@ -92,56 +99,75 @@ export default function MenuItemsPage() {
   };
 
   const handleSaveMenuItem = async (values: MenuItemFormValues) => {
-    const isAvailable = values.availability === "Available";
+    try {
+      const isAvailable = values.availability === "Available";
 
-    if (selectedMenuItem) {
-      const updateData: UpdateMenuItemData = {
-        name: values.name,
-        description: values.description,
-        categoryId: values.category ? Number(values.category) : null,
-        price: Number(values.price),
-        image: values.image || "",
-        foodType: values.foodType,
-        isAvailable,
-      };
+      if (selectedMenuItem) {
+        const updateData: UpdateMenuItemData = {
+          name: values.name,
+          description: values.description,
+          categoryId: values.category ? Number(values.category) : null,
+          price: Number(values.price),
+          image: values.image || "",
+          foodType: values.foodType,
+          isAvailable,
+        };
 
-      const updatedItem = await updateMyMenuItem(
-        selectedMenuItem.id,
-        updateData,
+        const updatedItem = await updateMyMenuItem(
+          selectedMenuItem.id,
+          updateData,
+        );
+
+        setMenuItems((prev) =>
+          prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
+        );
+
+        toast.success("Menu item updated successfully");
+      } else {
+        const createData: CreateMenuItemData = {
+          name: values.name,
+          description: values.description,
+          categoryId: values.category ? Number(values.category) : null,
+          price: Number(values.price),
+          foodType: values.foodType,
+          isAvailable,
+          ...(values.image ? { image: values.image } : {}),
+        };
+
+        const newItem = await createMyMenuItem(createData);
+
+        setMenuItems((prev) => [newItem, ...prev]);
+
+        toast.success("Menu item created successfully");
+      }
+
+      setSelectedMenuItem(null);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to save menu item",
       );
-
-      setMenuItems((prev) =>
-        prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-      );
-    } else {
-      const createData: CreateMenuItemData = {
-        name: values.name,
-        description: values.description,
-        categoryId: values.category ? Number(values.category) : null,
-        price: Number(values.price),
-        foodType: values.foodType,
-        isAvailable,
-        ...(values.image ? { image: values.image } : {}),
-      };
-
-      const newItem = await createMyMenuItem(createData);
-
-      setMenuItems((prev) => [newItem, ...prev]);
+      throw error;
     }
-
-    setSelectedMenuItem(null);
   };
 
   const handleConfirmDelete = async () => {
     if (!menuItemToDelete) return;
 
-    await deleteMyMenuItem(menuItemToDelete.id);
+    try {
+      await deleteMyMenuItem(menuItemToDelete.id);
 
-    setMenuItems((prev) =>
-      prev.filter((item) => item.id !== menuItemToDelete.id),
-    );
+      setMenuItems((prev) =>
+        prev.filter((item) => item.id !== menuItemToDelete.id),
+      );
 
-    setMenuItemToDelete(null);
+      setMenuItemToDelete(null);
+      toast.success("Menu item deleted successfully");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to delete menu item",
+      );
+      throw error;
+    }
   };
 
   return (
@@ -162,7 +188,7 @@ export default function MenuItemsPage() {
         onCategoryChange={setCategory}
         availability={availability}
         onAvailabilityChange={setAvailability}
-        categories={categories}
+        categories={categories.map((item) => item.name)}
         onAddMenuItem={handleAddMenuItem}
       />
 

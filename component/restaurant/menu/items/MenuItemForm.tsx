@@ -2,6 +2,7 @@
 
 import z from "zod";
 import { MenuItem } from "./MenuItemTable";
+import { MenuCategory } from "@/api/restaurantOwner/type/types";
 import {
   Sheet,
   SheetContent,
@@ -15,9 +16,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
 
 const menuItemSchema = z.object({
   name: z
@@ -28,13 +28,13 @@ const menuItemSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Description  at least 10 characters")
+    .min(10, "Description at least 10 characters")
     .max(250, "Description cannot exceed 250 characters"),
   category: z.string().min(1, "Please select a category"),
   price: z
     .string()
     .min(1, "Price is required")
-    .regex(/^\d+$/, "Enter a valid price")
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid price")
     .refine((price) => Number(price) > 0, "Price must be greater than zero"),
   image: z
     .string()
@@ -52,8 +52,8 @@ type MenuItemFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   menuItem?: MenuItem | null;
-  categories: string[];
-  onSubmit: (values: MenuItemFormValues) => void;
+  categories: MenuCategory[];
+  onSubmit: (values: MenuItemFormValues) => Promise<void>;
 };
 
 export default function MenuItemForm({
@@ -63,12 +63,11 @@ export default function MenuItemForm({
   categories,
   onSubmit,
 }: MenuItemFormProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<MenuItemFormValues>({
     resolver: zodResolver(menuItemSchema),
     defaultValues: {
@@ -81,6 +80,7 @@ export default function MenuItemForm({
       availability: "Available",
     },
   });
+
   useEffect(() => {
     if (open) {
       reset({
@@ -96,19 +96,11 @@ export default function MenuItemForm({
   }, [open, menuItem, reset]);
 
   const handleFormSubmit = async (values: MenuItemFormValues) => {
-    try {
-      setIsSubmitting(true);
-
-      await onSubmit(values);
-
-      reset();
-      onOpenChange(false);
-    } catch {
-      toast.error("Unable to submit");
-    } finally {
-      setIsSubmitting(false);
-    }
+    await onSubmit(values);
+    reset();
+    onOpenChange(false);
   };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="overflow-y-auto">
@@ -159,8 +151,8 @@ export default function MenuItemForm({
               <option value="">Select category</option>
 
               {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
+                <option key={category.id} value={category.id}>
+                  {category.name}
                 </option>
               ))}
             </select>
@@ -221,6 +213,7 @@ export default function MenuItemForm({
               <option value="Unavailable">Unavailable</option>
             </select>
           </div>
+
           <SheetFooter>
             <Button
               type="button"
