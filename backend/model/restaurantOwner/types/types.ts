@@ -35,3 +35,25 @@ export type UpdateRestaurantData = {
   image?: string;
   openingHours?: Prisma.InputJsonValue;
 };
+
+// menuitems
+
+export type CreateMenuItemData = {
+  name: string;
+  description?: string;
+  price: number;
+  image?: string;
+  category?: string;
+  foodType: "veg" | "non_veg";
+  isAvailable?: boolean;
+};
+
+export type UpdateMenuItemData = {
+  name?: string;
+  description?: string;
+  price?: number;
+  image?: string;
+  category?: string;
+  foodType?: "veg" | "non_veg";
+  isAvailable?: boolean;
+};

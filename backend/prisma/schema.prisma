@@ -53,6 +53,35 @@ model restaurants {
   openingHours Json?
   ownerId      Int?       @unique
   owner        customers? @relation(fields: [ownerId], references: [id])
+
+  menuItems menu_items[]
+}
+
+model menu_items {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(255)
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  image       String? @db.Text
+
+  category    String?        @db.VarChar(100)
+  foodType    menu_food_type
+  isAvailable Boolean        @default(true)
+
+  restaurantId Int
+  restaurant   restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([restaurantId, isAvailable])
+  @@index([restaurantId, category])
+  @@index([restaurantId, foodType])
+}
+
+enum menu_food_type {
+  veg
+  non_veg
 }
 
 model restaurant_invitations {
