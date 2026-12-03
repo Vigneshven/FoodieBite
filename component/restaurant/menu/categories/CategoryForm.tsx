@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const categorySchema = z.object({
   name: z
@@ -23,12 +24,6 @@ const categorySchema = z.object({
     .trim()
     .min(3, "Category name at least 3 characters")
     .max(50, "Category name cannot exceed 50 characters"),
-  description: z
-    .string()
-    .trim()
-    .min(10, "Description at least 10 characters")
-    .max(200, "Description cannot exceed 200 characters"),
-  status: z.enum(["Active", "Inactive"]),
 });
 
 export type CategoryFormValues = z.infer<typeof categorySchema>;
@@ -55,23 +50,23 @@ export default function CategoryForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       name: "",
-      description: "",
-      status: "Active",
     },
   });
 
   useEffect(() => {
     reset({
       name: category?.name ?? "",
-      description: category?.description ?? "",
-      status: category?.status ?? "Active",
     });
   }, [category, reset, open]);
 
-  const handleFormSubmit = (values: CategoryFormValues) => {
-    onSubmit(values);
-    reset();
-    onOpenChange(false);
+  const handleFormSubmit = async (values: CategoryFormValues) => {
+    try {
+      await onSubmit(values);
+      reset();
+      onOpenChange(false);
+    } catch {
+      toast.error("Unable to submit form");
+    }
   };
 
   return (
@@ -97,32 +92,6 @@ export default function CategoryForm({
             {errors.name && (
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
-          </div>
-          <div className="space-y-2">
-            <Label>Description</Label>
-            <Textarea
-              rows={4}
-              placeholder="category description"
-              {...register("description")}
-            />
-            {errors.description && (
-              <p className="text-sm text-red-500">
-                {errors.description.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <Label>Status</Label>
-            <select
-              {...register("status")}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              {errors.status && (
-                <p className="text-sm text-red-500">{errors.status.message}</p>
-              )}
-            </select>
           </div>
           <div>
             <Button

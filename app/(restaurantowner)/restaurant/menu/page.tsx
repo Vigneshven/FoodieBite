@@ -67,7 +67,8 @@ export default function MenuItemsPage() {
       item.name.toLowerCase().includes(search.toLowerCase()) ||
       (item.description ?? "").toLowerCase().includes(search.toLowerCase());
 
-    const matchesCategory = category === "All" || item.category === category;
+    const matchesCategory =
+      category === "All" || item.category?.name === category;
 
     const matchesAvailability =
       availability === "All" ||
@@ -97,7 +98,7 @@ export default function MenuItemsPage() {
       const updateData: UpdateMenuItemData = {
         name: values.name,
         description: values.description,
-        category: values.category,
+        categoryId: values.category ? Number(values.category) : null,
         price: Number(values.price),
         image: values.image || "",
         foodType: values.foodType,
@@ -116,7 +117,7 @@ export default function MenuItemsPage() {
       const createData: CreateMenuItemData = {
         name: values.name,
         description: values.description,
-        category: values.category,
+        categoryId: values.category ? Number(values.category) : null,
         price: Number(values.price),
         foodType: values.foodType,
         isAvailable,

@@ -65,7 +65,7 @@ export default function MenuItemTable({
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{item.category}</Badge>
+                  <Badge variant="outline">{item.category?.name}</Badge>
                 </TableCell>
                 <TableCell>
                   <Badge

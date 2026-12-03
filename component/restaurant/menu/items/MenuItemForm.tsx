@@ -86,7 +86,7 @@ export default function MenuItemForm({
       reset({
         name: menuItem?.name ?? "",
         description: menuItem?.description ?? "",
-        category: menuItem?.category ?? "",
+        category: menuItem?.categoryId?.toString() ?? "",
         price: menuItem?.price ?? "",
         image: menuItem?.image ?? "",
         foodType: menuItem?.foodType ?? "veg",

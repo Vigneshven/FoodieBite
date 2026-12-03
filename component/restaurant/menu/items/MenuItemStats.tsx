@@ -12,7 +12,7 @@ export default function MenuItemStats({ menuItems = [] }: MenuItemStatsProps) {
 
   const categories = new Set(
     menuItems
-      .map((item) => item.category)
+      .map((item) => item.category?.name)
       .filter((category): category is string => Boolean(category)),
   ).size;
 

@@ -19,10 +19,13 @@ export async function createMenuItem(
       description: data.description,
       price: data.price,
       image: data.image,
-      category: data.category,
+      categoryId: data.categoryId,
       foodType: data.foodType,
       isAvailable: data.isAvailable ?? true,
       restaurantId,
+    },
+    include: {
+      category: true,
     },
   });
 }
@@ -31,6 +34,9 @@ export async function getMenuItems(restaurantId: number) {
   return prisma.menu_items.findMany({
     where: {
       restaurantId,
+    },
+    include: {
+      category: true,
     },
     orderBy: {
       createdAt: "desc",
@@ -47,6 +53,9 @@ export async function getMenuItemById(
       id: menuItemId,
       restaurantId,
     },
+    include: {
+      category: true,
+    },
   });
 }
 
@@ -55,12 +64,26 @@ export async function updateMenuItem(
   menuItemId: number,
   data: UpdateMenuItemData,
 ) {
-  return prisma.menu_items.updateMany({
+  const updateResult = await prisma.menu_items.updateMany({
     where: {
       id: menuItemId,
       restaurantId,
     },
     data,
+  });
+
+  if (updateResult.count === 0) {
+    return null;
+  }
+
+  return prisma.menu_items.findFirst({
+    where: {
+      id: menuItemId,
+      restaurantId,
+    },
+    include: {
+      category: true,
+    },
   });
 }
 

@@ -1,5 +1,22 @@
-import { createMyMenuItem, deleteMyMenuItem, getMyMenuItem, getMyMenuItemById, updateMenuItems } from "@/backend/controller/restaurantOwner/menuController";
-import { createMyRestaurant, getMyRestaurant, updateMyRestaurant } from "@/backend/controller/restaurantOwner/restaurantController";
+import {
+  createMyMenuCategory,
+  deleteMyMenuCategory,
+  getMyMenuCategories,
+  getMyMenuCategoryById,
+  updateMyMenuCategory,
+} from "@/backend/controller/restaurantOwner/menuCategoryController";
+import {
+  createMyMenuItem,
+  deleteMyMenuItem,
+  getMyMenuItem,
+  getMyMenuItemById,
+  updateMenuItems,
+} from "@/backend/controller/restaurantOwner/menuController";
+import {
+  createMyRestaurant,
+  getMyRestaurant,
+  updateMyRestaurant,
+} from "@/backend/controller/restaurantOwner/restaurantController";
 import { requireAuth } from "@/backend/middleware/requireAuth";
 import { requireRole } from "@/backend/middleware/requireRole";
 import { restaurantUpload } from "@/backend/middleware/restaurantUploads";
@@ -34,6 +51,42 @@ router.post(
     { name: "image", maxCount: 1 },
   ]),
   createMyRestaurant,
+);
+
+// Menu Category Routes
+router.post(
+  "/menu/categories",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  createMyMenuCategory,
+);
+
+router.get(
+  "/menu/categories",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  getMyMenuCategories,
+);
+
+router.get(
+  "/menu/categories/:id",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  getMyMenuCategoryById,
+);
+
+router.patch(
+  "/menu/categories/:id",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  updateMyMenuCategory,
+);
+
+router.delete(
+  "/menu/categories/:id",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  deleteMyMenuCategory,
 );
 
 // menu routes

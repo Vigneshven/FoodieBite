@@ -43,7 +43,7 @@ export type CreateMenuItemData = {
   description?: string;
   price: number;
   image?: string;
-  category?: string;
+  categoryId?: number | null;
   foodType: "veg" | "non_veg";
   isAvailable?: boolean;
 };
@@ -53,7 +53,17 @@ export type UpdateMenuItemData = {
   description?: string;
   price?: number;
   image?: string;
-  category?: string;
+  categoryId?: number | null;
   foodType?: "veg" | "non_veg";
   isAvailable?: boolean;
+};
+
+// menu Category
+
+export type CreateMenuCategoryData = {
+  name: string;
+};
+
+export type UpdateMenuCategoryData = {
+  name?: string;
 };

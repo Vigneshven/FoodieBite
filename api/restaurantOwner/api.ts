@@ -1,6 +1,10 @@
+import { CreateMenuCategoryData, UpdateMenuCategoryData } from "@/backend/model/restaurantOwner/types/types";
 import {
   AcceptRestaurantInvitationResponse,
   CreateMenuItemData,
+  MenuCategoriesResponse,
+  MenuCategory,
+  MenuCategoryResponse,
   MenuItem,
   MenuItemResponse,
   MenuItemsResponse,
@@ -74,6 +78,104 @@ export async function createMyRestaurant(data: FormData) {
   }
 
   return result;
+}
+
+// menu category
+
+export async function getMyMenuCategories(): Promise<MenuCategory[]> {
+  const res = await fetch(`${BASE_URL}/api/restaurant-owner/menu/categories`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+  });
+
+  const result: MenuCategoriesResponse = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch menu categories");
+  }
+
+  return result.data;
+}
+
+export async function getMyMenuCategoryById(id: number): Promise<MenuCategory> {
+  const res = await fetch(
+    `${BASE_URL}/api/restaurant-owner/menu/categories/${id}`,
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+
+  const result: MenuCategoryResponse = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch menu category");
+  }
+
+  return result.data;
+}
+
+export async function createMyMenuCategory(
+  data: CreateMenuCategoryData,
+): Promise<MenuCategory> {
+  const res = await fetch(`${BASE_URL}/api/restaurant-owner/menu/categories`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  const result: MenuCategoryResponse = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to create menu category");
+  }
+
+  return result.data;
+}
+
+export async function updateMyMenuCategory(
+  id: number,
+  data: UpdateMenuCategoryData,
+): Promise<MenuCategory> {
+  const res = await fetch(
+    `${BASE_URL}/api/restaurant-owner/menu/categories/${id}`,
+    {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    },
+  );
+
+  const result: MenuCategoryResponse = await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to update menu category");
+  }
+
+  return result.data;
+}
+
+export async function deleteMyMenuCategory(id: number): Promise<void> {
+  const res = await fetch(
+    `${BASE_URL}/api/restaurant-owner/menu/categories/${id}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    },
+  );
+
+  await res.json();
+
+  if (!res.ok) {
+    throw new Error("Failed to delete menu category");
+  }
 }
 
 // menu items

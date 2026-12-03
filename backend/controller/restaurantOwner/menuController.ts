@@ -1,3 +1,4 @@
+import { getMenuCategoryById } from "@/backend/model/restaurantOwner/menuCategoryModel";
 import {
   createMenuItem,
   deleteMenuItem,
@@ -63,7 +64,9 @@ export async function createMyMenuItem(req: Request, res: Response) {
     if (
       (body.description !== undefined &&
         typeof body.description !== "string") ||
-      (body.category !== undefined && typeof body.category !== "string") ||
+      (body.categoryId !== undefined &&
+        body.categoryId !== null &&
+        (!Number.isInteger(body.categoryId) || body.categoryId <= 0)) ||
       (body.image !== undefined && typeof body.image !== "string") ||
       (body.isAvailable !== undefined && typeof body.isAvailable !== "boolean")
     ) {
@@ -73,12 +76,26 @@ export async function createMyMenuItem(req: Request, res: Response) {
       });
     }
 
+    if (body.categoryId !== undefined && body.categoryId !== null) {
+      const category = await getMenuCategoryById(
+        restaurant.id,
+        body.categoryId,
+      );
+
+      if (!category) {
+        return errorResponse(res, {
+          message: "Category not found for your restaurant.",
+          statusCode: 404,
+        });
+      }
+    }
+
     const menuItem = await createMenuItem(restaurant.id, {
       name: body.name.trim(),
       description: body.description,
       price: body.price,
       image: body.image,
-      category: body.category,
+      categoryId: body.categoryId,
       foodType: body.foodType,
       isAvailable: body.isAvailable,
     });
@@ -263,14 +280,30 @@ export async function updateMenuItems(req: Request, res: Response) {
       }
       data.image = body.image;
     }
-    if (body.category !== undefined) {
-      if (typeof body.category !== "string") {
-        return errorResponse(res, {
-          message: "Invalid category.",
-          statusCode: 400,
-        });
+    if (body.categoryId !== undefined) {
+      if (body.categoryId !== null) {
+        if (
+          body.categoryId !== null &&
+          (!Number.isInteger(body.categoryId) || body.categoryId <= 0)
+        ) {
+          return errorResponse(res, {
+            message: "Invalid category ID.",
+            statusCode: 400,
+          });
+        }
+        const category = await getMenuCategoryById(
+          restaurant.id,
+          body.categoryId,
+        );
+
+        if (!category) {
+          return errorResponse(res, {
+            message: "Category not found for your restaurant.",
+            statusCode: 404,
+          });
+        }
       }
-      data.category = body.category;
+      data.categoryId = body.categoryId;
     }
     if (body.foodType !== undefined) {
       if (body.foodType !== "veg" && body.foodType !== "non_veg") {
@@ -296,14 +329,17 @@ export async function updateMenuItems(req: Request, res: Response) {
         statusCode: 400,
       });
     }
-    const result = await updateMenuItem(restaurant.id, menuItemId, data);
-    if (result.count === 0) {
+    const updatedMenuItem = await updateMenuItem(
+      restaurant.id,
+      menuItemId,
+      data,
+    );
+    if (!updatedMenuItem) {
       return errorResponse(res, {
-        message: "Menu item not be updated",
+        message: "Menu item not be updated or not found",
         statusCode: 404,
       });
     }
-    const updatedMenuItem = await getMenuItemById(restaurant.id, menuItemId);
     return successResponse(res, {
       message: "Menu item updated successfully.",
       statusCode: 200,
