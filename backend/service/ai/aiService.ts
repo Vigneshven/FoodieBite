@@ -84,10 +84,6 @@ export async function sendMessage(
 
   const title = generateConversationTitle(message.text);
 
-  console.log("Title update requested:");
-  console.log("Session ID:", sessionId);
-  console.log("Generated title:", title);
-
   await updateConversationTitleModel(sessionId, title);
 
   return { sessionId, response: responseParts.join(" ") };

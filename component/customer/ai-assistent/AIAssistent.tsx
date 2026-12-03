@@ -17,12 +17,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Bot, MessageSquare, Plus, Send, Trash2 } from "lucide-react";
+import {
+  Bot,
+  FilePenLine,
+  MessageSquare,
+  MoreHorizontal,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ChatMessage } from "./types/type";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function AIAssistant() {
   const [open, setOpen] = useState(false);
@@ -242,11 +255,11 @@ export default function AIAssistant() {
                 onClick={handleNewConversation}
                 disabled={creatingConversation}
               >
-                <Plus className="h-4 w-4" />
-                New conversation
+                <FilePenLine className="h-4 w-4" />
+                New Chat
               </Button>
               <p className="text-xs font-semibold text-muted-foreground">
-                RECENT CONVERSATIONS
+                RECENT CHAT
               </p>
               <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
                 {loadingConversations ? (
@@ -261,15 +274,15 @@ export default function AIAssistant() {
                   conversations.map((conver) => (
                     <div
                       key={conver.id}
-                      className="group flex items-center gap-1"
+                      className={`group w-full flex items-center gap-1 rounded-md ${
+                        activeSessionId === conver.sessionId
+                          ? "bg-accent"
+                          : "hover:bg-accent"
+                      }`}
                     >
                       <Button
-                        variant={
-                          activeSessionId === conver.sessionId
-                            ? "secondary"
-                            : "ghost"
-                        }
-                        className="h-auto min-w-0 flex-1 justify-start gap-3 py-3"
+                        variant="ghost"
+                        className="h-auto min-w-0 flex-1 justify-start gap-3 bg-transparent py-3 hover:bg-transparent"
                         onClick={() =>
                           handleSelectConversation(conver.sessionId)
                         }
@@ -277,18 +290,31 @@ export default function AIAssistant() {
                         <MessageSquare className="h-4 w-4 shrink-0" />
                         <span className="truncate text-sm">{conver.title}</span>
                       </Button>
-
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
-                        onClick={() => {
-                          handleDeleteConversation(conver.sessionId);
-                        }}
-                        disabled={deletingConversation}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() =>
+                              handleDeleteConversation(conver.sessionId)
+                            }
+                            disabled={deletingConversation}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   ))
                 )}
@@ -313,7 +339,7 @@ export default function AIAssistant() {
                     </div>
                     <div className="ml-10 flex flex-col items-start gap-2">
                       <p className="text-xs text-muted-foreground font-bold">
-                        Try asking me: Show Restaurant or Recommend Restaurant 
+                        Try asking me: Show Restaurant or Recommend Restaurant
                       </p>
                     </div>
                   </div>
