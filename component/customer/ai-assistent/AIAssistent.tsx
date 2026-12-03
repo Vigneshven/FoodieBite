@@ -313,7 +313,7 @@ export default function AIAssistant() {
                     </div>
                     <div className="ml-10 flex flex-col items-start gap-2">
                       <p className="text-xs text-muted-foreground font-bold">
-                        Try asking me: Show Veg and Non-Veg Restaurants
+                        Try asking me: Show Restaurant or Recommend Restaurant 
                       </p>
                     </div>
                   </div>

@@ -1,6 +1,7 @@
 import { prisma } from "@/backend/lib/prisma";
 
 type RestaurantSearchParams = {
+  name?: string;
   foodType?: "veg" | "non-veg";
   cuisine?: string;
   city?: string;
@@ -8,6 +9,7 @@ type RestaurantSearchParams = {
 };
 
 export async function searchRestaurants({
+  name,
   foodType,
   cuisine,
   city,
@@ -16,6 +18,12 @@ export async function searchRestaurants({
   const restaurants = await prisma.restaurants.findMany({
     where: {
       status: "active",
+
+      ...(name && {
+        name: {
+          contains: name,
+        },
+      }),
 
       ...(foodType && {
         category:
