@@ -15,8 +15,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 
 const menuItemSchema = z.object({
   name: z
@@ -35,7 +36,13 @@ const menuItemSchema = z.object({
     .min(1, "Price is required")
     .regex(/^\d+$/, "Enter a valid price")
     .refine((price) => Number(price) > 0, "Price must be greater than zero"),
-  image: z.string().trim().url("Please enter a valid image URL"),
+  image: z
+    .string()
+    .trim()
+    .url("Please enter a valid image URL")
+    .optional()
+    .or(z.literal("")),
+  foodType: z.enum(["veg", "non_veg"]),
   availability: z.enum(["Available", "Unavailable"]),
 });
 
@@ -56,6 +63,7 @@ export default function MenuItemForm({
   categories,
   onSubmit,
 }: MenuItemFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -69,6 +77,7 @@ export default function MenuItemForm({
       category: "",
       price: "",
       image: "",
+      foodType: "veg",
       availability: "Available",
     },
   });
@@ -80,15 +89,25 @@ export default function MenuItemForm({
         category: menuItem?.category ?? "",
         price: menuItem?.price ?? "",
         image: menuItem?.image ?? "",
-        availability: menuItem?.availability ?? "Available",
+        foodType: menuItem?.foodType ?? "veg",
+        availability: menuItem?.isAvailable ? "Available" : "Unavailable",
       });
     }
   }, [open, menuItem, reset]);
 
-  const handleFormSubmit = (values: MenuItemFormValues) => {
-    onSubmit(values);
-    reset();
-    onOpenChange(false);
+  const handleFormSubmit = async (values: MenuItemFormValues) => {
+    try {
+      setIsSubmitting(true);
+
+      await onSubmit(values);
+
+      reset();
+      onOpenChange(false);
+    } catch {
+      toast.error("Unable to submit");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -104,6 +123,7 @@ export default function MenuItemForm({
               : "Add a new dish to your restaurant menu."}
           </SheetDescription>
         </SheetHeader>
+
         <form
           onSubmit={handleSubmit(handleFormSubmit)}
           className="space-y-5 px-4 pb-6"
@@ -115,11 +135,12 @@ export default function MenuItemForm({
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
           </div>
+
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
               rows={4}
-              placeholder="Enter Description"
+              placeholder="Enter description"
               {...register("description")}
             />
             {errors.description && (
@@ -128,6 +149,7 @@ export default function MenuItemForm({
               </p>
             )}
           </div>
+
           <div className="space-y-2">
             <Label>Category</Label>
             <select
@@ -142,15 +164,33 @@ export default function MenuItemForm({
                 </option>
               ))}
             </select>
+
             {errors.category && (
               <p className="text-sm text-red-500">{errors.category.message}</p>
             )}
           </div>
+
+          <div className="space-y-2">
+            <Label>Food Type</Label>
+            <select
+              {...register("foodType")}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none"
+            >
+              <option value="veg">Veg</option>
+              <option value="non_veg">Non-veg</option>
+            </select>
+
+            {errors.foodType && (
+              <p className="text-sm text-red-500">{errors.foodType.message}</p>
+            )}
+          </div>
+
           <div className="space-y-2">
             <Label>Price (₹)</Label>
             <Input
               type="number"
-              min="0"
+              min="0.01"
+              step="0.01"
               placeholder="Enter price"
               {...register("price")}
             />
@@ -158,22 +198,25 @@ export default function MenuItemForm({
               <p className="text-sm text-red-500">{errors.price.message}</p>
             )}
           </div>
+
           <div className="space-y-2">
-            <Label>Dish Image URL</Label>
-            <Input type="url" placeholder="Enter url" {...register("image")} />
+            <Label>Dish Image URL (Optional)</Label>
+            <Input
+              type="url"
+              placeholder="Enter image URL"
+              {...register("image")}
+            />
             {errors.image && (
               <p className="text-sm text-red-500">{errors.image.message}</p>
             )}
           </div>
+
           <div className="space-y-2">
             <Label>Availability</Label>
             <select
               {...register("availability")}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none"
             >
-              <option value="" disabled>
-                Select Availability
-              </option>
               <option value="Available">Available</option>
               <option value="Unavailable">Unavailable</option>
             </select>
@@ -182,12 +225,18 @@ export default function MenuItemForm({
             <Button
               type="button"
               variant="outline"
+              disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>
-            <Button type="submit">
-              {menuItem ? "Save Changes" : "Create Menu Item"}
+
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting
+                ? "Saving..."
+                : menuItem
+                  ? "Save Changes"
+                  : "Create Menu Item"}
             </Button>
           </SheetFooter>
         </form>

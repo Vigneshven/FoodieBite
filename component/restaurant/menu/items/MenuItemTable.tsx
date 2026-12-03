@@ -10,16 +10,9 @@ import {
 } from "@/components/ui/table";
 import { Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
+import { MenuItem as menuItem } from "@/api/restaurantOwner/type/types";
 
-export type MenuItem = {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-  category: string;
-  price: string;
-  availability: "Available" | "Unavailable";
-};
+export type MenuItem = menuItem;
 
 type MenuItemTableProps = {
   menuItems: MenuItem[];
@@ -39,6 +32,7 @@ export default function MenuItemTable({
           <TableRow>
             <TableHead>Menu Item</TableHead>
             <TableHead>Category</TableHead>
+            <TableHead>Food Type</TableHead>
             <TableHead>Price</TableHead>
             <TableHead>Availability</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -73,16 +67,22 @@ export default function MenuItemTable({
                 <TableCell>
                   <Badge variant="outline">{item.category}</Badge>
                 </TableCell>
-                <TableCell className="font-medium">₹{item.price}</TableCell>
                 <TableCell>
                   <Badge
-                    variant={
-                      item.availability === "Available"
-                        ? "default"
-                        : "secondary"
+                    variant="outline"
+                    className={
+                      item.foodType === "veg"
+                        ? "border-green-600 text-green-600"
+                        : "border-red-600 text-red-600"
                     }
                   >
-                    {item.availability}
+                    {item.foodType === "veg" ? "Veg" : "Non-veg"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="font-medium">₹{item.price}</TableCell>
+                <TableCell>
+                  <Badge variant={item.isAvailable ? "default" : "secondary"}>
+                    {item.isAvailable ? "Available" : "Unavailable"}
                   </Badge>
                 </TableCell>
                 <TableCell>

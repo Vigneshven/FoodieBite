@@ -10,12 +10,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useState } from "react";
+import { toast } from "sonner";
 
 type MenuItemDeleteDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   menuItemName: string;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
 };
 
 export default function MenuItemDeleteDialog({
@@ -24,10 +26,21 @@ export default function MenuItemDeleteDialog({
   menuItemName,
   onConfirm,
 }: MenuItemDeleteDialogProps) {
-  const handleDelete = () => {
-    onConfirm();
-    onOpenChange(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    try {
+      setIsDeleting(true);
+
+      await onConfirm();
+      onOpenChange(false);
+    } catch {
+      toast.error("Failed to delete menu item");
+    } finally {
+      setIsDeleting(false);
+    }
   };
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -39,16 +52,22 @@ export default function MenuItemDeleteDialog({
             <span className="font-semibold text-foreground">
               {menuItemName}
             </span>
+            ?
           </AlertDialogDescription>
         </AlertDialogHeader>
+
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
 
           <AlertDialogAction
-            onClick={handleDelete}
-            className="bg-gray-500 text-white "
+            onClick={(event) => {
+              event.preventDefault();
+              void handleDelete();
+            }}
+            disabled={isDeleting}
+            className="bg-gray-500 text-white"
           >
-            Delete Menu Item
+            {isDeleting ? "Deleting..." : "Delete Menu Item"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
