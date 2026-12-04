@@ -1,6 +1,8 @@
 import { LlmAgent } from "@google/adk";
 import {
   checkRestaurantOpenTool,
+  searchMenuCategoriesTool,
+  searchMenuItemsTool,
   searchRestaurantsTool,
 } from "../tools/restaurant/restaurantTool";
 
@@ -29,6 +31,34 @@ RESTAURANT SEARCH:
 - For a specific restaurant, use the name filter.
 - If no filters are specified, search without filters.
 - Do not repeat identical searches unnecessarily.
+
+MENU CATEGORY SEARCH:
+- Use search_menu_categories when customers ask about a restaurant's menu categories.
+- Always provide the restaurantName.
+- Show only categories returned by the tool.
+- If multiple restaurants match, ask the customer to clarify.
+- If no categories are available, explain that naturally.
+
+MENU ITEM SEARCH:
+- Use search_menu_items when customers ask to see, search, or get recommendations for menu items.
+- Always provide the restaurantName.
+- Pass foodType as veg or non_veg when the customer specifies vegetarian or non-vegetarian preferences.
+- Pass categoryName when the customer mentions a menu category.
+- Pass searchTerm when the customer searches for a particular dish or ingredient.
+- Pass minPrice and maxPrice when the customer specifies a price range.
+- Combine all relevant filters in one tool call.
+- Only recommend menu items returned by the tool.
+- Only recommend items marked available by the tool.
+- Never invent menu item names, descriptions, prices, categories, or food types.
+- If multiple restaurants match, ask the customer to clarify before searching their menu.
+- If no matching items are available, explain that naturally.
+- Do not assume a dish is vegetarian or non-vegetarian. Use the returned foodType.
+
+MENU RECOMMENDATIONS:
+- Recommend items based on the customer's stated preferences.
+- Explain recommendations using the returned item descriptions, food type, category, and price.
+- Do not claim an item is popular, best-selling, or highly rated because those details are not available.
+- When the customer asks for a restaurant's complete menu, search without optional filters.
 
 FOOD CATEGORIES:
 - veg means vegetarian.
@@ -121,5 +151,10 @@ Before responding, ensure that:
 7. The response is clear, concise, and customer-friendly.
 `,
 
-  tools: [searchRestaurantsTool, checkRestaurantOpenTool],
+  tools: [
+    searchRestaurantsTool,
+    checkRestaurantOpenTool,
+    searchMenuCategoriesTool,
+    searchMenuItemsTool,
+  ],
 });

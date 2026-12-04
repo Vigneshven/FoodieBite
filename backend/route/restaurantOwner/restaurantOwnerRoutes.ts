@@ -104,6 +104,7 @@ router.post(
   "/menu",
   requireAuth,
   requireRole("restaurant_owner"),
+  menuItemUpload.single("image"),
   createMyMenuItem,
 );
 
@@ -119,13 +120,6 @@ router.get(
   requireAuth,
   requireRole("restaurant_owner"),
   getMyMenuItemById,
-);
-
-router.patch(
-  "/menu/:id",
-  requireAuth,
-  requireRole("restaurant_owner"),
-  updateMenuItems,
 );
 
 router.delete(

@@ -1,42 +1,14 @@
 import { searchRestaurants } from "@/backend/model/ai/restaurantTool/searchRestaurants";
 import { checkRestaurantOpenService } from "@/backend/service/tool/checkRestaurantOpenService";
 import { FunctionTool } from "@google/adk";
-import z from "zod";
-
-const searchRestaurantsParams = z.object({
-  foodType: z
-    .enum(["veg", "non-veg"])
-    .optional()
-    .describe("Filter restaurants by food type: veg or non-veg."),
-
-  name: z.string().optional().describe("Search for a restaurant by its name."),
-
-  cuisine: z
-    .string()
-    .optional()
-    .describe(
-      "Filter restaurants by cuisine, such as Chinese, Indian, or Italian.",
-    ),
-
-  city: z
-    .string()
-    .optional()
-    .describe("Filter restaurants by city, such as Vellore or Chennai."),
-
-  minRating: z
-    .number()
-    .min(0)
-    .max(5)
-    .optional()
-    .describe("Find restaurants with this minimum rating or higher."),
-});
-
-const checkRestaurantOpenParams = z.object({
-  name: z
-    .string()
-    .min(1)
-    .describe("The exact or parital name of the restaurant to check"),
-});
+import {
+  checkRestaurantOpenParams,
+  searchMenuCategoriesParams,
+  searchMenuItemsParams,
+  searchRestaurantsParams,
+} from "../zodValidationParams/Params";
+import { searchMenuCategories } from "@/backend/model/ai/menuTool/searchMenuCategories";
+import { searchMenuItems } from "@/backend/model/ai/menuTool/searchMenuItem";
 
 export const searchRestaurantsTool = new FunctionTool({
   name: "search_restaurants",
@@ -52,4 +24,20 @@ export const checkRestaurantOpenTool = new FunctionTool({
     "Check whether a specific active restaurant is currently open or closed based on its opening hours and the current time in India. Use this tool when customers ask whether a restaurant is open now.",
   parameters: checkRestaurantOpenParams,
   execute: checkRestaurantOpenService,
+});
+
+export const searchMenuCategoriesTool = new FunctionTool({
+  name: "search_menu_categories",
+  description:
+    "Find an active restaurant by name and retrieve its menu categories.",
+  parameters: searchMenuCategoriesParams,
+  execute: searchMenuCategories,
+});
+
+export const searchMenuItemsTool = new FunctionTool({
+  name: "search_menu_items",
+  description:
+    "Find an active restaurant by name and search its available menu items. Supports optional food type, category name, search term, minimum price, and maximum price filters.",
+  parameters: searchMenuItemsParams,
+  execute: searchMenuItems,
 });
