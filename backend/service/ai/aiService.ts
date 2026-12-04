@@ -1,4 +1,4 @@
-import { rootAgent } from "@/backend/agent/agent";
+﻿import { rootAgent } from "@/backend/agent/agent";
 import { isFinalResponse, Runner } from "@google/adk";
 import {
   initializeSessionService,
@@ -13,7 +13,7 @@ import {
 } from "@/backend/model/ai/conversationModel";
 import { generateConversationTitle } from "@/backend/utils/ai/generateConversationTitle";
 import { AIProgressCallback } from "../types/type";
-import { reportAIProgress } from "../utils/ai/aiProgress";
+import { createAIProgressReporter } from "../utils/ai/aiProgress";
 
 const APP_NAME = "foodiebite";
 
@@ -68,7 +68,7 @@ export async function sendMessage(
     throw new Error("Conversation not found");
   }
   let response = "";
-  let lastProgress = "";
+  const reportProgress = createAIProgressReporter(onProgress);
 
   for await (const event of runner.runAsync({
     userId,
@@ -86,7 +86,7 @@ export async function sendMessage(
       throw new Error(`AI_PROVIDER_ERROR_${event.errorCode}`);
     }
 
-    lastProgress = reportAIProgress(event, onProgress, lastProgress);
+    reportProgress(event);
 
     if (isFinalResponse(event)) {
       response = (event.content?.parts ?? [])

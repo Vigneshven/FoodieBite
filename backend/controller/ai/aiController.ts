@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import {
   createConversation,
   deleteConversation,
@@ -64,9 +64,6 @@ export async function sendMessageController(req: Request, res: Response) {
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
-  sendSSE(res, "progress", {
-    message: "Understanding your request...",
-  });
   try {
     const result = await sendMessage(
       userId,
