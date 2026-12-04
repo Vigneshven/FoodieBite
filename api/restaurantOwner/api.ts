@@ -1,15 +1,15 @@
-import { CreateMenuCategoryData, UpdateMenuCategoryData } from "@/backend/model/restaurantOwner/types/types";
+import {
+  CreateMenuCategoryData,
+  UpdateMenuCategoryData,
+} from "@/backend/model/restaurantOwner/types/types";
 import {
   AcceptRestaurantInvitationResponse,
-  CreateMenuItemData,
   MenuCategoriesResponse,
   MenuCategory,
   MenuCategoryResponse,
   MenuItem,
   MenuItemResponse,
   MenuItemsResponse,
-  RestaurantForm,
-  UpdateMenuItemData,
 } from "./type/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -211,16 +211,11 @@ export async function getMyMenuItem(id: number): Promise<MenuItem> {
   return result.data;
 }
 
-export async function createMyMenuItem(
-  data: CreateMenuItemData,
-): Promise<MenuItem> {
+export async function createMyMenuItem(data: FormData): Promise<MenuItem> {
   const res = await fetch(`${BASE_URL}/api/restaurant-owner/menu`, {
     method: "POST",
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
+    body: data,
   });
 
   const result: MenuItemResponse = await res.json();
@@ -234,15 +229,12 @@ export async function createMyMenuItem(
 
 export async function updateMyMenuItem(
   id: number,
-  data: UpdateMenuItemData,
+  data: FormData,
 ): Promise<MenuItem> {
   const res = await fetch(`${BASE_URL}/api/restaurant-owner/menu/${id}`, {
     method: "PATCH",
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
+    body: data,
   });
 
   const result: MenuItemResponse = await res.json();

@@ -1,6 +1,8 @@
 "use client";
 
 import z from "zod";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { MenuItem } from "./MenuItemTable";
 import { MenuCategory } from "@/api/restaurantOwner/type/types";
 import {
@@ -16,7 +18,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
 import { Textarea } from "@/components/ui/textarea";
 
 const menuItemSchema = z.object({
@@ -36,17 +37,15 @@ const menuItemSchema = z.object({
     .min(1, "Price is required")
     .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid price")
     .refine((price) => Number(price) > 0, "Price must be greater than zero"),
-  image: z
-    .string()
-    .trim()
-    .url("Please enter a valid image URL")
-    .optional()
-    .or(z.literal("")),
   foodType: z.enum(["veg", "non_veg"]),
   availability: z.enum(["Available", "Unavailable"]),
 });
 
-export type MenuItemFormValues = z.infer<typeof menuItemSchema>;
+type MenuItemFormFields = z.infer<typeof menuItemSchema>;
+
+export type MenuItemFormValues = MenuItemFormFields & {
+  image: File | null;
+};
 
 type MenuItemFormProps = {
   open: boolean;
@@ -56,6 +55,9 @@ type MenuItemFormProps = {
   onSubmit: (values: MenuItemFormValues) => Promise<void>;
 };
 
+const allowedImageTypes = ["image/jpeg", "image/jpg", "image/png"];
+const maxImageSize = 5 * 1024 * 1024;
+
 export default function MenuItemForm({
   open,
   onOpenChange,
@@ -63,19 +65,22 @@ export default function MenuItemForm({
   categories,
   onSubmit,
 }: MenuItemFormProps) {
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [imageError, setImageError] = useState("");
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<MenuItemFormValues>({
+  } = useForm<MenuItemFormFields>({
     resolver: zodResolver(menuItemSchema),
     defaultValues: {
       name: "",
       description: "",
       category: "",
       price: "",
-      image: "",
       foodType: "veg",
       availability: "Available",
     },
@@ -87,17 +92,87 @@ export default function MenuItemForm({
         name: menuItem?.name ?? "",
         description: menuItem?.description ?? "",
         category: menuItem?.categoryId?.toString() ?? "",
-        price: menuItem?.price ?? "",
-        image: menuItem?.image ?? "",
+        price: menuItem?.price?.toString() ?? "",
         foodType: menuItem?.foodType ?? "veg",
         availability: menuItem?.isAvailable ? "Available" : "Unavailable",
       });
+
+      setImageFile(null);
+      setImageError("");
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+      const existingImage = menuItem?.image ?? "";
+
+      setImagePreview(
+        existingImage
+          ? existingImage.startsWith("http")
+            ? existingImage
+            : `${apiUrl.replace(/\/$/, "")}/${existingImage.replace(/^\//, "")}`
+          : "",
+      );
+      console.log("Menu item image:", existingImage);
+      console.log("API URL:", apiUrl);
+      console.log(
+        "Final image URL:",
+        existingImage
+          ? existingImage.startsWith("http")
+            ? existingImage
+            : `${apiUrl.replace(/\/$/, "")}/${existingImage.replace(/^\//, "")}`
+          : "",
+      );
     }
   }, [open, menuItem, reset]);
 
-  const handleFormSubmit = async (values: MenuItemFormValues) => {
-    await onSubmit(values);
+  useEffect(() => {
+    if (!imageFile) {
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [imageFile]);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!allowedImageTypes.includes(file.type)) {
+      setImageError("Only JPEG, PNG are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > maxImageSize) {
+      setImageError("Image size cannot exceed 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setImageError("");
+    setImageFile(file);
+  };
+
+  const handleFormSubmit = async (values: MenuItemFormFields) => {
+    if (imageError) {
+      return;
+    }
+
+    await onSubmit({
+      ...values,
+      image: imageFile,
+    });
+
     reset();
+    setImageFile(null);
+    setImagePreview("");
+    setImageError("");
     onOpenChange(false);
   };
 
@@ -191,16 +266,36 @@ export default function MenuItemForm({
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label>Dish Image URL (Optional)</Label>
+          <div className="space-y-3">
+            <Label>Dish Image</Label>
             <Input
-              type="url"
-              placeholder="Enter image URL"
-              {...register("image")}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
             />
-            {errors.image && (
-              <p className="text-sm text-red-500">{errors.image.message}</p>
-            )}
+
+            <p className="text-xs text-muted-foreground">
+              JPEG, PNG . Maximum size: 5 MB.
+            </p>
+
+            {imageError && <p className="text-sm text-red-500">{imageError}</p>}
+
+            <div className="flex h-48 items-center justify-center overflow-hidden rounded-lg border bg-muted/30">
+              {imagePreview ? (
+                <Image
+                  src={imagePreview}
+                  width={400}
+                  height={400}
+                  alt="Menu item image preview"
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Dish image preview
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">

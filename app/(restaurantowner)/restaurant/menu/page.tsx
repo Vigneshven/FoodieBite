@@ -8,11 +8,7 @@ import {
   updateMyMenuItem,
 } from "@/api/restaurantOwner/api";
 
-import {
-  CreateMenuItemData,
-  MenuCategory,
-  UpdateMenuItemData,
-} from "@/api/restaurantOwner/type/types";
+import { MenuCategory } from "@/api/restaurantOwner/type/types";
 
 import MenuItemDeleteDialog from "@/component/restaurant/menu/items/MenuItemDeleteDialog";
 import MenuItemFilters from "@/component/restaurant/menu/items/MenuItemFilters";
@@ -100,22 +96,26 @@ export default function MenuItemsPage() {
 
   const handleSaveMenuItem = async (values: MenuItemFormValues) => {
     try {
-      const isAvailable = values.availability === "Available";
+      const formData = new FormData();
+
+      formData.append("name", values.name);
+      formData.append("description", values.description);
+      formData.append("categoryId", values.category ? values.category : "null");
+      formData.append("price", values.price);
+      formData.append("foodType", values.foodType);
+      formData.append(
+        "isAvailable",
+        String(values.availability === "Available"),
+      );
+
+      if (values.image) {
+        formData.append("image", values.image);
+      }
 
       if (selectedMenuItem) {
-        const updateData: UpdateMenuItemData = {
-          name: values.name,
-          description: values.description,
-          categoryId: values.category ? Number(values.category) : null,
-          price: Number(values.price),
-          image: values.image || "",
-          foodType: values.foodType,
-          isAvailable,
-        };
-
         const updatedItem = await updateMyMenuItem(
           selectedMenuItem.id,
-          updateData,
+          formData,
         );
 
         setMenuItems((prev) =>
@@ -124,17 +124,7 @@ export default function MenuItemsPage() {
 
         toast.success("Menu item updated successfully");
       } else {
-        const createData: CreateMenuItemData = {
-          name: values.name,
-          description: values.description,
-          categoryId: values.category ? Number(values.category) : null,
-          price: Number(values.price),
-          foodType: values.foodType,
-          isAvailable,
-          ...(values.image ? { image: values.image } : {}),
-        };
-
-        const newItem = await createMyMenuItem(createData);
+        const newItem = await createMyMenuItem(formData);
 
         setMenuItems((prev) => [newItem, ...prev]);
 
@@ -142,11 +132,8 @@ export default function MenuItemsPage() {
       }
 
       setSelectedMenuItem(null);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to save menu item",
-      );
-      throw error;
+    } catch {
+      toast.error("Unable to save menu item");
     }
   };
 

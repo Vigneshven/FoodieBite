@@ -92,6 +92,14 @@ router.delete(
 
 // menu routes
 
+router.patch(
+  "/menu/:id",
+  requireAuth,
+  requireRole("restaurant_owner"),
+  menuItemUpload.single("image"),
+  updateMenuItems,
+);
+
 router.post(
   "/menu",
   requireAuth,
@@ -128,21 +136,5 @@ router.delete(
 );
 
 // menu items
-
-router.post(
-  "/menu",
-  requireAuth,
-  requireRole("restaurant_owner"),
-  menuItemUpload.single("image"),
-  createMyMenuItem,
-);
-
-router.patch(
-  "/menu/:id",
-  requireAuth,
-  requireRole("restaurant_owner"),
-  menuItemUpload.single("image"),
-  updateMenuItems,
-);
 
 export default router;

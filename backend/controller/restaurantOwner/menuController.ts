@@ -7,10 +7,7 @@ import {
   getRestaurantForMenu,
   updateMenuItem,
 } from "@/backend/model/restaurantOwner/menuModel";
-import {
-  CreateMenuItemData,
-  UpdateMenuItemData,
-} from "@/backend/model/restaurantOwner/types/types";
+import { UpdateMenuItemData } from "@/backend/model/restaurantOwner/types/types";
 import {
   errorResponse,
   successResponse,
@@ -44,15 +41,35 @@ export async function createMyMenuItem(req: Request, res: Response) {
         statusCode: 400,
       });
     }
+    const body = req.body as Record<string, string>;
 
-    const body = req.body as CreateMenuItemData;
+    const price = Number(body.price);
+
+    const categoryId =
+      body.categoryId === undefined ||
+      body.categoryId === "" ||
+      body.categoryId === "null"
+        ? null
+        : Number(body.categoryId);
+
+    let isAvailable: boolean | undefined;
+
+    if (body.isAvailable !== undefined) {
+      if (body.isAvailable !== "true" && body.isAvailable !== "false") {
+        return errorResponse(res, {
+          message: "Invalid availability status.",
+          statusCode: 400,
+        });
+      }
+
+      isAvailable = body.isAvailable === "true";
+    }
 
     if (
       typeof body.name !== "string" ||
       !body.name.trim() ||
-      typeof body.price !== "number" ||
-      !Number.isFinite(body.price) ||
-      body.price <= 0 ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
       (body.foodType !== "veg" && body.foodType !== "non_veg")
     ) {
       return errorResponse(res, {
@@ -64,11 +81,8 @@ export async function createMyMenuItem(req: Request, res: Response) {
     if (
       (body.description !== undefined &&
         typeof body.description !== "string") ||
-      (body.categoryId !== undefined &&
-        body.categoryId !== null &&
-        (!Number.isInteger(body.categoryId) || body.categoryId <= 0)) ||
-      (body.image !== undefined && typeof body.image !== "string") ||
-      (body.isAvailable !== undefined && typeof body.isAvailable !== "boolean")
+      (categoryId !== null &&
+        (!Number.isInteger(categoryId) || categoryId <= 0))
     ) {
       return errorResponse(res, {
         message: "Invalid menu item details.",
@@ -76,11 +90,8 @@ export async function createMyMenuItem(req: Request, res: Response) {
       });
     }
 
-    if (body.categoryId !== undefined && body.categoryId !== null) {
-      const category = await getMenuCategoryById(
-        restaurant.id,
-        body.categoryId,
-      );
+    if (categoryId !== null) {
+      const category = await getMenuCategoryById(restaurant.id, categoryId);
 
       if (!category) {
         return errorResponse(res, {
@@ -90,14 +101,17 @@ export async function createMyMenuItem(req: Request, res: Response) {
       }
     }
 
+    const image = req.file
+      ? `/uploads/menu-items/${req.file.filename}`
+      : undefined;
     const menuItem = await createMenuItem(restaurant.id, {
       name: body.name.trim(),
       description: body.description,
-      price: body.price,
-      image: body.image,
-      categoryId: body.categoryId,
+      price,
+      image,
+      categoryId,
       foodType: body.foodType,
-      isAvailable: body.isAvailable,
+      isAvailable,
     });
 
     return successResponse(res, {
@@ -238,10 +252,10 @@ export async function updateMenuItems(req: Request, res: Response) {
         statusCode: 400,
       });
     }
-    const body = req.body as UpdateMenuItemData;
+    const body = req.body as Record<string, string>;
     const data: UpdateMenuItemData = {};
     if (body.name !== undefined) {
-      if (typeof body.name !== "string" || !body.name.trim()) {
+      if (!body.name.trim()) {
         return errorResponse(res, {
           message: "Please provide a valid menu item name.",
           statusCode: 400,
@@ -250,7 +264,7 @@ export async function updateMenuItems(req: Request, res: Response) {
       data.name = body.name.trim();
     }
     if (body.description !== undefined) {
-      if (typeof body.description !== "string" || !body.description.trim()) {
+      if (!body.description.trim()) {
         return errorResponse(res, {
           message: "Invalid description.",
           statusCode: 400,
@@ -259,42 +273,31 @@ export async function updateMenuItems(req: Request, res: Response) {
       data.description = body.description;
     }
     if (body.price !== undefined) {
-      if (
-        typeof body.price !== "number" ||
-        !Number.isFinite(body.price) ||
-        body.price <= 0
-      ) {
+      const price = Number(body.price);
+      if (!Number.isFinite(price) || price <= 0) {
         return errorResponse(res, {
           message: "Please provide a valid price.",
           statusCode: 400,
         });
       }
-      data.price = body.price;
+      data.price = price;
     }
-    if (body.image !== undefined) {
-      if (typeof body.image !== "string") {
+    if (body.categoryId !== undefined) {
+      const categoryId =
+        body.categoryId === "" || body.categoryId === "null"
+          ? null
+          : Number(body.categoryId);
+      if (
+        categoryId !== null &&
+        (!Number.isInteger(categoryId) || categoryId <= 0)
+      ) {
         return errorResponse(res, {
-          message: "Invalid image.",
+          message: "Invalid category ID.",
           statusCode: 400,
         });
       }
-      data.image = body.image;
-    }
-    if (body.categoryId !== undefined) {
-      if (body.categoryId !== null) {
-        if (
-          body.categoryId !== null &&
-          (!Number.isInteger(body.categoryId) || body.categoryId <= 0)
-        ) {
-          return errorResponse(res, {
-            message: "Invalid category ID.",
-            statusCode: 400,
-          });
-        }
-        const category = await getMenuCategoryById(
-          restaurant.id,
-          body.categoryId,
-        );
+      if (categoryId !== null) {
+        const category = await getMenuCategoryById(restaurant.id, categoryId);
 
         if (!category) {
           return errorResponse(res, {
@@ -303,7 +306,7 @@ export async function updateMenuItems(req: Request, res: Response) {
           });
         }
       }
-      data.categoryId = body.categoryId;
+      data.categoryId = categoryId;
     }
     if (body.foodType !== undefined) {
       if (body.foodType !== "veg" && body.foodType !== "non_veg") {
@@ -315,13 +318,16 @@ export async function updateMenuItems(req: Request, res: Response) {
       data.foodType = body.foodType;
     }
     if (body.isAvailable !== undefined) {
-      if (typeof body.isAvailable !== "boolean") {
+      if (body.isAvailable !== "true" && body.isAvailable !== "false") {
         return errorResponse(res, {
           message: "Invalid availability status.",
           statusCode: 400,
         });
       }
-      data.isAvailable = body.isAvailable;
+      data.isAvailable = body.isAvailable === "true";
+    }
+    if (req.file) {
+      data.image = `/uploads/menu-items/${req.file.filename}`;
     }
     if (Object.keys(data).length === 0) {
       return errorResponse(res, {
