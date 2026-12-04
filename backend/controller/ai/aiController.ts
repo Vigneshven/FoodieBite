@@ -71,7 +71,7 @@ export async function sendMessageController(req: Request, res: Response) {
       return errorResponse(res, {
         statusCode: 429,
         message:
-          "Sorry! Our AI assistant is temporarily busy. Please try again in a moment.",
+          "Sorry! Our AI assistant is temporarily unavailable due to high demand. Please try again in a moment.",
       });
     }
 
