@@ -62,11 +62,9 @@ export async function sendMessage(
   });
 
   if (!session) {
-    throw new Error(
-      `Session not found for userId: ${userId}, sessionId: ${sessionId}`,
-    );
+    throw new Error("Conversation not found");
   }
-  const responseParts: string[] = [];
+  let response = "";
 
   for await (const event of runner.runAsync({
     userId,
@@ -74,19 +72,21 @@ export async function sendMessage(
     newMessage: { parts: [{ text: message.text }] },
   })) {
     if (isFinalResponse(event)) {
-      for (const part of event.content?.parts ?? []) {
-        if (part.text) {
-          responseParts.push(part.text);
-        }
-      }
+      response = (event.content?.parts ?? [])
+        .map((part) => part.text ?? "")
+        .filter((text) => text.trim().length > 0)
+        .join("\n");
     }
+  }
+  if (!response.trim()) {
+    throw new Error("AI_EMPTY_RESPONSE");
   }
 
   const title = generateConversationTitle(message.text);
 
   await updateConversationTitleModel(sessionId, title);
 
-  return { sessionId, response: responseParts.join(" ") };
+  return { sessionId, response };
 }
 
 export async function getConversations(userId: string) {

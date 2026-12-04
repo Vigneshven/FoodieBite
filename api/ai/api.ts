@@ -1,4 +1,6 @@
+import { AIRequestError } from "@/utils/AIRequestError";
 import {
+  AIErrorResponse,
   CreateConversationResponse,
   GetConversationsResponse,
   SendMessageResponse,
@@ -50,10 +52,14 @@ export async function sendAIMessage(sessionId: string, message: string) {
     },
   );
 
-  const result: SendMessageResponse = await res.json();
+  const result = (await res.json()) as SendMessageResponse & AIErrorResponse;
 
   if (!res.ok) {
-    throw new Error("Failed to send message");
+    throw new AIRequestError(
+      result.message || "Unable to process your message.Please try again",
+      res.status,
+      result.code,
+    );
   }
 
   return result.data;

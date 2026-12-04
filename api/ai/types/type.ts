@@ -26,3 +26,8 @@ export type SendMessageResponse = {
     response: string;
   };
 };
+
+export type AIErrorResponse = {
+  message?: string;
+  code?: string;
+};

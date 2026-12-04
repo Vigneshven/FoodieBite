@@ -10,6 +10,7 @@ import {
   errorResponse,
   successResponse,
 } from "@/backend/utils/api/apiResponse";
+import { isRateLimitError } from "../utils/rateLimitError";
 
 export async function createConversationContoller(req: Request, res: Response) {
   try {
@@ -66,8 +67,24 @@ export async function sendMessageController(req: Request, res: Response) {
     });
   } catch (error) {
     console.log(error);
+    if (error instanceof Error && isRateLimitError(error)) {
+      return errorResponse(res, {
+        statusCode: 429,
+        message:
+          "Sorry! Our AI assistant is temporarily busy. Please try again in a moment.",
+      });
+    }
+
+    if (error instanceof Error && error.message === "AI_EMPTY_RESPONSE") {
+      return errorResponse(res, {
+        statusCode: 502,
+        message:
+          "Sorry! Our AI assistant couldnot generate response. Please try again in a moment.",
+      });
+    }
+
     return errorResponse(res, {
-      message: "Unable to process your message",
+      message: "Unable to process your message.Please try again later",
     });
   }
 }

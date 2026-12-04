@@ -36,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { AIRequestError } from "@/utils/AIRequestError";
 
 export default function AIAssistant() {
   const [open, setOpen] = useState(false);
@@ -161,12 +162,17 @@ export default function AIAssistant() {
           (conversation) => conversation.title !== "New conversation",
         ),
       );
-    } catch {
+    } catch (error) {
+      const errorMessage =
+        error instanceof AIRequestError && error.status === 429
+          ? error.message
+          : "Sorry! Something went wrong. Please try again.";
+
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "Unable to process your message",
+          content: errorMessage,
         },
       ]);
     } finally {
