@@ -26,7 +26,7 @@
 
 @utility custom-scroll {
   &::-webkit-scrollbar {
-    width:14px;
+    width: 14px;
     heigth: 12px;
   }
 }
@@ -170,4 +170,21 @@
   100% {
     transform: translateX(300%);
   }
+}
+
+@keyframes letter-color-fade {
+  0%,
+  100% {
+    color: #fed7aa;
+  }
+  50% {
+    color: #f97316;
+  }
+}
+
+.ai-thinking-text span {
+  display: inline-block;
+  color: #fed7aa;
+  animation: letter-color-fade 1s ease-in-out infinite;
+  animation-fill-mode: both;
 }

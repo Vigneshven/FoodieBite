@@ -51,6 +51,7 @@ export default function AIAssistant() {
   const [sendingMessage, setSendingMessage] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [deletingConversation, setDeletingConversation] = useState(false);
+  const [aiProgress, setAiProgress] = useState("Understanding your request...");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -132,6 +133,7 @@ export default function AIAssistant() {
 
     try {
       setSendingMessage(true);
+      setAiProgress("Understanding your request...");
       const sessionId = activeSessionId || (await createConversation());
 
       if (!activeSessionId) {
@@ -146,7 +148,9 @@ export default function AIAssistant() {
       setMessages((prev) => [...prev, userMessage]);
       setInputMessage("");
 
-      const result = await sendAIMessage(sessionId, message);
+      const result = await sendAIMessage(sessionId, message, (progress) => {
+        setAiProgress(progress);
+      });
 
       const assistantMessage: ChatMessage = {
         role: "assistant",
@@ -177,6 +181,7 @@ export default function AIAssistant() {
       ]);
     } finally {
       setSendingMessage(false);
+      setAiProgress("");
     }
   }
 
@@ -371,7 +376,18 @@ export default function AIAssistant() {
                   </div>
                 ))}
                 {sendingMessage && (
-                  <p className="text-sm text-muted-foreground">Thinking...</p>
+                  <div className="text-sm font-bold">
+                    <span key={aiProgress} className="ai-thinking-text">
+                      {Array.from(aiProgress).map((letter, index) => (
+                        <span
+                          key={index}
+                          style={{ animationDelay: `${index * 0.12}s` }}
+                        >
+                          {letter === " " ? "\u00A0" : letter}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>

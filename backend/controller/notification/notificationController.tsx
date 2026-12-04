@@ -1,8 +1,6 @@
 import { subscribeToNotification } from "@/backend/lib/notificationPubSub";
 import {
   countUnReadNotification,
-  findLastestNotificationId,
-  findNewNotifications,
   findNotifications,
   markNotificationAsRead,
 } from "@/backend/model/notification/notificationModel";
@@ -16,10 +14,6 @@ export async function streamNotification(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const lastNotificationId = await findLastestNotificationId(req.id);
-
-  let lastSentId = lastNotificationId;
-  let isPolling = false;
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache , no-transform");
   res.setHeader("Connection", "keep-alive");
@@ -30,7 +24,7 @@ export async function streamNotification(
   res.write(
     `event: connected\ndata: ${JSON.stringify({
       message: "Notification stream connected",
-    })}`,
+    })}\n\n`,
   );
 
   console.log("SSE client connected", req.id);
@@ -48,26 +42,30 @@ export async function streamNotification(
       }
 
       res.write(
-        `id:${notifications.id}\nevent: notifications\ndata :${message}\n\n`,
+        `id:${notifications.id}\nevent: notifications\ndata: ${message}\n\n`,
       );
     });
   } catch (error) {
     console.log("Redis subscription failed: ", error);
-    if(!res.destroyed || !res.writableEnded){
-      res.write(`event: error\data: ${JSON.stringify({
-        message:"Notification service temporary unavailable"
-      })}\n\n`)
+    if (!res.destroyed || !res.writableEnded) {
+      res.write(
+        `event: error\data: ${JSON.stringify({
+          message: "Notification service temporary unavailable",
+        })}\n\n`,
+      );
+      res.end();
     }
   }
 
   const heartbeat = setInterval(() => {
-    if (!res.destroyed) {
+    if (!res.destroyed && !res.writableEnded) {
       res.write(": heartbeat\n\n");
     }
   }, 25000);
 
   res.on("close", () => {
     clearInterval(heartbeat);
+    unsubscribe?.();
     console.log("SSE client disconnected");
   });
 }

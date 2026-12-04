@@ -5,3 +5,7 @@ export type OpeningHour = {
   closeTime: string;
   is24Hours: boolean;
 };
+
+// sendmessage ai progress
+
+export type AIProgressCallback = (message: string) => void;

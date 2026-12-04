@@ -39,7 +39,11 @@ export async function getConversations() {
   return result.data;
 }
 
-export async function sendAIMessage(sessionId: string, message: string) {
+export async function sendAIMessage(
+  sessionId: string,
+  message: string,
+  onProgress?: (message: string) => void,
+) {
   const res = await fetch(
     `${BASE_URL}/api/ai/conversations/${sessionId}/messages`,
     {
@@ -52,9 +56,8 @@ export async function sendAIMessage(sessionId: string, message: string) {
     },
   );
 
-  const result = (await res.json()) as SendMessageResponse & AIErrorResponse;
-
   if (!res.ok) {
+    const result = (await res.json()) as AIErrorResponse;
     throw new AIRequestError(
       result.message || "Unable to process your message.Please try again",
       res.status,
@@ -62,7 +65,58 @@ export async function sendAIMessage(sessionId: string, message: string) {
     );
   }
 
-  return result.data;
+  if (!res.body) {
+    throw new Error("Unable to read AI response stream.");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  let buffer = "";
+  let response: SendMessageResponse["data"] | null = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+
+    buffer += decoder.decode(value, { stream: !done });
+
+    const events = buffer.split("\n\n");
+    buffer = events.pop() ?? "";
+
+    for (const eventText of events) {
+      if (!eventText.trim()) continue;
+
+      const eventName = eventText
+        .split("\n")
+        .find((line) => line.startsWith("event:"))
+        ?.slice(6)
+        .trim();
+
+      const dataLine = eventText
+        .split("\n")
+        .find((line) => line.startsWith("data:"));
+
+      if (!eventName || !dataLine) continue;
+
+      const data = JSON.parse(dataLine.slice(5).trim());
+
+      if (eventName === "progress") {
+        onProgress?.(data.message);
+      } else if (eventName === "complete") {
+        response = data as SendMessageResponse["data"];
+      } else if (eventName === "error") {
+        throw new AIRequestError(data.message, res.status, data.code);
+      }
+    }
+
+    if (done) break;
+  }
+
+  if (!response) {
+    throw new Error("AI response stream ended unexpectedly.");
+  }
+
+  return response;
 }
 
 export async function getConversationMessages(sessionId: string) {

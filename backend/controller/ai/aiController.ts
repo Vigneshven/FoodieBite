@@ -11,6 +11,7 @@ import {
   successResponse,
 } from "@/backend/utils/api/apiResponse";
 import { isRateLimitError } from "../utils/rateLimitError";
+import { sendSSE } from "../utils/sse";
 
 export async function createConversationContoller(req: Request, res: Response) {
   try {
@@ -33,59 +34,100 @@ export async function createConversationContoller(req: Request, res: Response) {
 }
 
 export async function sendMessageController(req: Request, res: Response) {
+  const userId = String(req.id);
+  const { message } = req.body;
+
+  const sessionId = req.params.sessionId;
+
+  if (typeof sessionId !== "string") {
+    return errorResponse(res, {
+      message: "Invalid session id",
+      statusCode: 400,
+    });
+  }
+
+  if (!message || typeof message !== "string") {
+    return errorResponse(res, {
+      statusCode: 400,
+      message: "message is required",
+    });
+  }
+
+  let clientDisconnected = false;
+
+  res.on("close", () => {
+    clientDisconnected = true;
+  });
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  sendSSE(res, "progress", {
+    message: "Understanding your request...",
+  });
   try {
-    const userId = String(req.id);
-    const { message } = req.body;
+    const result = await sendMessage(
+      userId,
+      sessionId,
+      {
+        text: message.trim(),
+      },
+      (progress) => {
+        if (!clientDisconnected) {
+          sendSSE(res, "progress", { message: progress });
+        }
+      },
+    );
 
-    const sessionId = req.params.sessionId;
-
-    console.log("Session ID:", sessionId);
-    console.log("Session ID type:", typeof sessionId);
-    console.log("Request params:", req.params);
-
-    if (typeof sessionId !== "string") {
-      return errorResponse(res, {
-        message: "Invalid session id",
-        statusCode: 400,
-      });
+    if (!clientDisconnected) {
+      sendSSE(res, "complete", result);
+      res.end();
     }
 
-    if (!message || typeof message !== "string") {
-      return errorResponse(res, {
-        statusCode: 400,
-        message: "message is required",
-      });
-    }
-
-    const result = await sendMessage(userId, sessionId, {
-      text: message.trim(),
-    });
-
-    return successResponse(res, {
-      data: result,
-      statusCode: 200,
-    });
+    // return successResponse(res, {
+    //   data: result,
+    //   statusCode: 200,
+    // });
   } catch (error) {
     console.log(error);
+    let errorMessage =
+      "Unable to process your message. Please try again later.";
+    let errorCode = 500;
+
     if (error instanceof Error && isRateLimitError(error)) {
-      return errorResponse(res, {
-        statusCode: 429,
-        message:
-          "Sorry! Our AI assistant is temporarily unavailable due to high demand. Please try again in a moment.",
-      });
+      errorMessage =
+        "Sorry! Our AI assistant is temporarily unavailable due to high demand. Please try again in a moment.";
+      errorCode = 429;
+    } else if (
+      error instanceof Error &&
+      error.message === "AI_EMPTY_RESPONSE"
+    ) {
+      errorMessage =
+        "Sorry! Our AI assistant could not generate a response. Please try again.";
+      errorCode = 502;
+    } else if (
+      error instanceof Error &&
+      error.message.includes("AI_PROVIDER_ERROR_503")
+    ) {
+      errorMessage =
+        "Our AI assistant is temporarily experiencing high demand. Please try again.";
+      errorCode = 503;
     }
 
-    if (error instanceof Error && error.message === "AI_EMPTY_RESPONSE") {
-      return errorResponse(res, {
-        statusCode: 502,
-        message:
-          "Sorry! Our AI assistant couldnot generate response. Please try again in a moment.",
+    if (!clientDisconnected) {
+      sendSSE(res, "error", {
+        message: errorMessage,
+        code: errorCode,
       });
+
+      res.end();
     }
 
-    return errorResponse(res, {
-      message: "Unable to process your message.Please try again later",
-    });
+    // return errorResponse(res, {
+    //   message: "Unable to process your message.Please try again later",
+    // });
   }
 }
 

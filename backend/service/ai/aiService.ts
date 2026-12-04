@@ -12,6 +12,8 @@ import {
   updateConversationTitleModel,
 } from "@/backend/model/ai/conversationModel";
 import { generateConversationTitle } from "@/backend/utils/ai/generateConversationTitle";
+import { AIProgressCallback } from "../types/type";
+import { reportAIProgress } from "../utils/ai/aiProgress";
 
 const APP_NAME = "foodiebite";
 
@@ -52,6 +54,7 @@ export async function sendMessage(
   userId: string,
   sessionId: string,
   message: { text: string },
+  onProgress?: AIProgressCallback,
 ) {
   await ensureInitialized();
 
@@ -65,12 +68,26 @@ export async function sendMessage(
     throw new Error("Conversation not found");
   }
   let response = "";
+  let lastProgress = "";
 
   for await (const event of runner.runAsync({
     userId,
     sessionId,
     newMessage: { parts: [{ text: message.text }] },
   })) {
+    console.dir(
+      {
+        author: event.author,
+        parts: event.content?.parts,
+      },
+      { depth: null },
+    );
+    if (event.errorCode) {
+      throw new Error(`AI_PROVIDER_ERROR_${event.errorCode}`);
+    }
+
+    lastProgress = reportAIProgress(event, onProgress, lastProgress);
+
     if (isFinalResponse(event)) {
       response = (event.content?.parts ?? [])
         .map((part) => part.text ?? "")
