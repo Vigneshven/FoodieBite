@@ -1,5 +1,4 @@
-import { Restaurant } from "@/api/type/restaurant";
-import { Customer } from "./type/customer";
+import { Customer, Restaurant } from "./admin/type/admin/types-api";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -18,7 +17,9 @@ export type LoginCustomer = {
 export type LoginResponse = {
   message: string;
   role: "customer" | "restaurant_owner" | "delivery_partner" | "admin";
-  status: "active" | "inactive";
+  status?: "active" | "inactive";
+  onboardingStatus?: string;
+  mustChangePassword?: boolean;
 };
 
 export type CurrentUser = {
@@ -79,7 +80,8 @@ export async function getCurrentUser(
     cache: "no-store",
   });
 
-  if (res.status === 401 || res.status === 403 || res.status === 404) return null;
+  if (res.status === 401 || res.status === 403 || res.status === 404)
+    return null;
   if (!res.ok) throw new Error("Failed to get current user");
 
   return res.json();

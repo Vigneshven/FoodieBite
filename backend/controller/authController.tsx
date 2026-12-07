@@ -1,10 +1,15 @@
 import type { Request, Response } from "express";
 import {
+  acceptRestaurantInvitationModel,
   createCustomer,
+  findAdminId,
   findCustomerByEmail,
-} from "@/backend/model/admin/authModel";
+} from "@/backend/model/authModel";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { errorResponse, successResponse } from "../utils/api/apiResponse";
+import { hashInvitationToken } from "../utils/email/invitationToken";
+import { enqueueNotification } from "../queues/producer/notificationProducer";
 
 export async function register(req: Request, res: Response) {
   try {
@@ -49,6 +54,23 @@ export async function register(req: Request, res: Response) {
 
     await createCustomer(username, email, passwordHash, role);
 
+    if (role === "restaurant_owner") {
+      try {
+        const adminId = await findAdminId();
+        if (adminId !== null) {
+          await enqueueNotification({
+            recipientId: adminId,
+            title: "New Restaurant Owner Registration",
+            message: `${username} has registered as a restaurant owner.Please review the registration request`,
+            type: "owner_registration",
+          });
+        } else {
+          console.log("No admin found for registration notification");
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }
     return res.status(201).json({
       message: "Registeration Successfull",
     });
@@ -56,6 +78,59 @@ export async function register(req: Request, res: Response) {
     console.log(error);
     return res.status(500).json({
       message: "Registration Failed",
+    });
+  }
+}
+
+export async function acceptRestaurantInvitation(req: Request, res: Response) {
+  try {
+    const { token } = req.body;
+
+    if (typeof token !== "string") {
+      return errorResponse(res, {
+        message: "Invalid token invitation",
+        statusCode: 400,
+      });
+    }
+
+    const tokenHash = hashInvitationToken(token);
+    const owner = await acceptRestaurantInvitationModel(tokenHash);
+
+    if (!owner) {
+      return errorResponse(res, {
+        message: "Invalid or expired invitation token",
+        statusCode: 400,
+      });
+    }
+    try {
+      const adminId = await findAdminId();
+      if (adminId !== null) {
+        await enqueueNotification({
+          recipientId: adminId,
+          title: "Restaurant Invitation Accepted",
+          message: `${owner.username} has accept the restaurant owner invitation.They can now complete their restaurant profile`,
+          type: "restaurant_invitation_accepted",
+        });
+      } else {
+        console.log("No admin found for invitation acceptance notification");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+    return successResponse(res, {
+      message: "Restaurant invitation accepted successfully",
+      data: {
+        id: owner.id,
+        username: owner.username,
+        email: owner.email,
+        role: owner.role,
+        onboardingStatus: owner.onboardingStatus,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    return errorResponse(res, {
+      message: "Failed to accept restaurant invitation",
     });
   }
 }
@@ -91,12 +166,30 @@ export async function login(req: Request, res: Response) {
       });
     }
 
+    if (user.mustChangePassword) {
+      return res.status(200).json({
+        message: "Change your temporary password",
+        role: user.role,
+        mustChangePassword: true,
+      });
+    }
+
     if (user.status === "inactive") {
       return res.status(403).json({
         message: "Your account is suspended. Please contact an admin.",
       });
     }
 
+    if (
+      user.role === "restaurant_owner" &&
+      ["pending_invitations", "invited"].includes(user.onboardingStatus)
+    ) {
+      return errorResponse(res, {
+        message:
+          "Please accept your restaurant owner invitation before logging in.",
+        statusCode: 403,
+      });
+    }
     const secret = process.env.JWT_SECRET;
 
     if (!secret) {
@@ -121,6 +214,8 @@ export async function login(req: Request, res: Response) {
       message: "Login Successfully",
       role: user.role,
       status: user.status,
+      onboardingStatus: user.onboardingStatus,
+      mustChangePassword: user.mustChangePassword,
     });
   } catch (error) {
     console.log(error);

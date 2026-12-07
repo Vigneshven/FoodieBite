@@ -1,9 +1,11 @@
+import "./config/env";
 import express from "express";
 import cors from "cors";
-import restaurantRoutes from "@/backend/route/admin/restaurantRoutes";
 import authRoutes from "@/backend/route/authRoutes";
 import adminRoutes from "@/backend/route/admin/adminRoutes";
-import customersRoutes from "@/backend/route/admin/customerRoutes";
+import restaurantOwnerRoutes from "@/backend/route/restaurantOwner/restaurantOwnerRoutes";
+import notificationRoutes from "@/backend/route/notification/notificationRoutes";
+import path from "node:path";
 
 const app = express();
 const PORT = 4000;
@@ -12,9 +14,17 @@ app.use(express.json());
 app.use(cors({ origin: "http://localhost:3000", credentials: true }));
 
 app.use("/api/auth", authRoutes);
-app.use("/api/restaurants", restaurantRoutes);
-app.use("/api/customers", customersRoutes);
+// for admin
 app.use("/api/admin", adminRoutes);
+
+// for restaurant_owner
+app.use("/api/restaurant-owner", restaurantOwnerRoutes);
+
+// for notification
+app.use("/api/notifications", notificationRoutes);
+
+// file uploads
+app.use("/uploads", express.static("public/uploads"));
 
 app.listen(PORT, () => {
   console.log(`server running on http://localhost:${PORT}`);

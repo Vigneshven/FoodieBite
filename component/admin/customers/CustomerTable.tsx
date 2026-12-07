@@ -1,3 +1,4 @@
+"use client";
 import {
   Table,
   TableBody,
@@ -6,7 +7,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CustomerSortsOption, CustomerStatusFilter } from "./CustomerFilters";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -14,91 +14,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, MoreHorizontal, Pencil, UserCheck, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CustomerPagination from "./CustomerPagination";
+import { Customer } from "@/api/admin/type/admin/types-api";
+import type { CustomerStatusFilter } from "./CustomerFilters";
+import { useState } from "react";
+import {
+  fetchCustomerStats,
+  updateCustomerStatus,
+} from "@/api/admin/customer/api";
+import { toast } from "sonner";
+import { useCustomerStore } from "@/store/admin/customerStore";
 
-type CustomerStatus = "Active" | "Inactive";
-
-type Customer = {
-  id: string;
-  name: string;
-  email: string;
-  orders: number;
-  totalSpent: number;
-  status: CustomerStatus;
-  joinDate: string;
-};
-
-const customers: Customer[] = [
-  {
-    id: "#C-1",
-    name: "test1",
-    email: "test1@gmail.com",
-    orders: 10,
-    totalSpent: 6000,
-    status: "Active",
-    joinDate: "2026-01-10",
-  },
-  {
-    id: "#C-2",
-    name: "test2",
-    email: "test2@gmail.com",
-    orders: 5,
-    totalSpent: 1000,
-    status: "Active",
-    joinDate: "2026-07-10",
-  },
-  {
-    id: "#C-3",
-    name: "test3",
-    email: "test3@gmail.com",
-    orders: 7,
-    totalSpent: 3000,
-    status: "Inactive",
-    joinDate: "2026-04-10",
-  },
-  {
-    id: "#C-4",
-    name: "test4",
-    email: "test4@gmail.com",
-    orders: 3,
-    totalSpent: 3460,
-    status: "Active",
-    joinDate: "2026-09-10",
-  },
-  {
-    id: "#C-5",
-    name: "test5",
-    email: "test5@gmail.com",
-    orders: 8,
-    totalSpent: 400,
-    status: "Active",
-    joinDate: "2026-04-10",
-  },
-  {
-    id: "#C-6",
-    name: "test6",
-    email: "test6@gmail.com",
-    orders: 4,
-    totalSpent: 679,
-    status: "Inactive",
-    joinDate: "2026-02-10",
-  },
-  {
-    id: "#C-7",
-    name: "test7",
-    email: "test7@gmail.com",
-    orders: 7,
-    totalSpent: 450,
-    status: "Active",
-    joinDate: "2026-10-10",
-  },
-];
-
-const statusStyles: Record<CustomerStatus, string> = {
-  Active: "bg-green-100 text-green-700 hover:bg-green-100",
-  Inactive: "bg-gray-100 text-gray-700 hover:bg-gray-100",
+const statusStyles = {
+  active: "bg-green-100 text-green-700 hover:bg-green-100",
+  inactive: "bg-gray-100 text-gray-700 hover:bg-gray-100",
 };
 
 function formatJoinDate(value: string) {
@@ -111,9 +42,11 @@ function formatJoinDate(value: string) {
 }
 
 type CustomersTableProps = {
+  customers: Customer[];
   activeStatus: CustomerStatusFilter;
-  search: string;
-  sortBy: CustomerSortsOption;
+  loading: boolean;
+  totalItems: number;
+  onTotalItemsChange: (total: number) => void;
   currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
@@ -121,51 +54,41 @@ type CustomersTableProps = {
 };
 
 export default function CustomerTable({
+  customers,
   activeStatus,
-  search,
-  sortBy,
+  loading,
+  totalItems,
+  onTotalItemsChange,
   currentPage,
   pageSize,
   onPageChange,
   onPageSizeChange,
 }: CustomersTableProps) {
-  const searchText = search.toLowerCase().trim();
+  const [updateId, setUpdateId] = useState<string | null>(null);
+  const updateCustomer = useCustomerStore((state) => state.updateCustomer);
+  const setStats = useCustomerStore((state) => state.setStats);
+  const removeCustomer = useCustomerStore((state) => state.removeCustomer);
+  async function handleStatusChange(id: string, status: "active" | "inactive") {
+    const newStatus = status === "active" ? "inactive" : "active";
+    try {
+      setUpdateId(id);
 
-  const filteredCustomers = customers.filter((customer) => {
-    const matchedStatus =
-      activeStatus === "All" || customer.status === activeStatus;
-
-    const matchedSearch =
-      customer.id.toLowerCase().includes(searchText) ||
-      customer.name.toLowerCase().includes(searchText) ||
-      customer.email.toLowerCase().includes(searchText);
-
-    return matchedStatus && matchedSearch;
-  });
-
-  const sortedCustomers = [...filteredCustomers].sort((a, b) => {
-    switch (sortBy) {
-      case "name":
-        return a.name.localeCompare(b.name);
-
-      case "orders":
-        return b.orders - a.orders;
-
-      case "spent":
-        return b.totalSpent - a.totalSpent;
-
-      case "newest":
-      default:
-        return new Date(b.joinDate).getTime() - new Date(a.joinDate).getTime();
+      await updateCustomerStatus(id, newStatus);
+      toast.success("Customer status updated successfully");
+      const Stats = await fetchCustomerStats();
+      setStats(Stats);
+      if (activeStatus !== "All") {
+        removeCustomer(id);
+        onTotalItemsChange(Math.max(0, totalItems - 1));
+      } else {
+        updateCustomer(id, newStatus);
+      }
+    } catch {
+      toast.error("failed to update status");
+    } finally {
+      setUpdateId(null);
     }
-  });
-
-  const startIndex = (currentPage - 1) * pageSize;
-
-  const paginatedCustomers = sortedCustomers.slice(
-    startIndex,
-    startIndex + pageSize,
-  );
+  }
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
@@ -191,8 +114,14 @@ export default function CustomerTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedCustomers.length > 0 ? (
-              paginatedCustomers.map((customer) => (
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} className="h-32 text-center">
+                  loading customers...
+                </TableCell>
+              </TableRow>
+            ) : customers.length > 0 ? (
+              customers.map((customer) => (
                 <TableRow key={customer.id}>
                   <TableCell className="font-medium">{customer.id}</TableCell>
                   <TableCell className="font-medium">
@@ -208,7 +137,7 @@ export default function CustomerTable({
                   </TableCell>
 
                   <TableCell className="text-sm font-medium">
-                    {customer.totalSpent}
+                    {customer.totalSpend}
                   </TableCell>
 
                   <TableCell className="text-sm font-medium">
@@ -238,9 +167,23 @@ export default function CustomerTable({
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit Customer
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete Customer
+                        <DropdownMenuItem
+                          disabled={updateId === customer.id}
+                          onClick={() =>
+                            handleStatusChange(customer.id, customer.status)
+                          }
+                        >
+                          {customer.status === "active" ? (
+                            <>
+                              <UserX className="mr-2 h-4 w-4" />
+                              Deactivate Customer
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck className="mr-2 h-4 w-4" />
+                              Activate Customer
+                            </>
+                          )}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -262,7 +205,7 @@ export default function CustomerTable({
       </div>
       <CustomerPagination
         currentPage={currentPage}
-        totalItems={sortedCustomers.length}
+        totalItems={totalItems}
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}

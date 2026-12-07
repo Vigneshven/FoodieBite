@@ -8,19 +8,73 @@ datasource db {
 }
 
 model customers {
-  id       Int              @id @default(autoincrement())
-  username String           @db.VarChar(100)
-  email    String           @unique(map: "email") @db.VarChar(255)
-  password String           @db.VarChar(255)
-  role     customers_role   @default(customer)
-  status   customers_status @default(active)
+  id                 Int              @id @default(autoincrement())
+  username           String           @db.VarChar(100)
+  email              String           @unique(map: "email") @db.VarChar(255)
+  password           String           @db.VarChar(255)
+  role               customers_role   @default(customer)
+  status             customers_status @default(active)
+  createdAt          DateTime         @default(now())
+  mustChangePassword Boolean          @default(false)
+
+  onboardingStatus         restaurant_onboarding_status @default(not_required)
+  invitations              restaurant_invitations[]
+  acceptanceJobs           invitation_acceptance_jobs[] @relation("CustomerAcceptanceJobs")
+  restaurant               restaurants?
+  invitationAcceptanceJobs invitation_acceptance_jobs[]
+  notifications            notifications[]              @relation("NotificationRecipient")
 }
 
 model restaurants {
-  id       Int    @id @default(autoincrement())
-  image    String @db.Text
-  name     String @db.VarChar(255)
-  category String @db.VarChar(300)
+  id              Int               @id @default(autoincrement())
+  image           String            @db.Text
+  name            String            @db.VarChar(255)
+  email           String?           @db.VarChar(255)
+  category        String?           @db.VarChar(300)
+  phone           String?           @unique
+  status          restaurant_status @default(pending)
+  rejectionReason String?           @db.Text
+  createdAt       DateTime          @default(now())
+  rating          Float             @default(0)
+
+  description    String? @db.Text
+  restaurantType String? @db.VarChar(100)
+  cuisines       String? @db.VarChar(500)
+
+  streetAddress String? @db.VarChar(255)
+  landmark      String? @db.VarChar(255)
+  city          String? @db.VarChar(100)
+  state         String? @db.VarChar(100)
+  postalCode    String? @db.VarChar(20)
+  country       String? @default("India") @db.VarChar(100)
+
+  logo         String?    @db.Text
+  openingHours Json?
+  ownerId      Int?       @unique
+  owner        customers? @relation(fields: [ownerId], references: [id])
+}
+
+model restaurant_invitations {
+  id     Int       @id @default(autoincrement())
+  userId Int
+  user   customers @relation(fields: [userId], references: [id])
+
+  tokenHash String @unique @db.VarChar(255)
+
+  expireAt   DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  acceptanceJob invitation_acceptance_jobs?
+
+  @@index([userId])
+}
+
+enum restaurant_status {
+  active
+  pending
+  suspended
+  rejected
 }
 
 enum customers_role {
@@ -33,4 +87,105 @@ enum customers_role {
 enum customers_status {
   active
   inactive
+}
+
+enum restaurant_onboarding_status {
+  not_required
+  pending_invitation
+  invited
+  acceptance_processing
+  profile_pending
+  pending_review
+  completed
+  rejected
+}
+
+// email queue for sending invitation email to owner
+
+enum email_job_status {
+  pending
+  processing
+  completed
+  failed
+}
+
+model email_jobs {
+  id      Int    @id @default(autoincrement())
+  to      String @db.VarChar(255)
+  subject String @db.VarChar(255)
+  html    String @db.LongText
+
+  status email_job_status @default(pending)
+
+  attempts    Int @default(0)
+  maxAttempts Int @default(5)
+
+  scheduledAt DateTime @default(now())
+
+  lockedAt    DateTime?
+  processedAt DateTime?
+
+  error String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, scheduledAt, createdAt, id])
+}
+
+// email queue for invitation acceptance
+
+enum invitation_acceptance_job_status {
+  pending
+  processing
+  completed
+  failed
+}
+
+model invitation_acceptance_jobs {
+  id Int @id @default(autoincrement())
+
+  invitationId Int @unique
+  userId       Int
+
+  invitation restaurant_invitations @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  user customers @relation("CustomerAcceptanceJobs", fields: [userId], references: [id], onDelete: Cascade)
+
+  status invitation_acceptance_job_status @default(pending)
+
+  attempts    Int @default(0)
+  maxAttempts Int @default(5)
+
+  scheduledAt DateTime @default(now())
+
+  lockedAt    DateTime?
+  processedAt DateTime?
+
+  error String? @db.Text
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  customers   customers? @relation(fields: [customersId], references: [id])
+  customersId Int?
+
+  @@index([status, scheduledAt, createdAt, id])
+}
+
+// for notifications
+
+model notifications {
+  id          Int @id @default(autoincrement())
+  recipientId Int
+
+  title   String @db.VarChar(255)
+  message String @db.Text
+  type    String @db.VarChar(100)
+
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  recipient customers @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, isRead, createdAt])
 }

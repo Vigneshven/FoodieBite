@@ -5,9 +5,8 @@ import {
   Eye,
   Pencil,
   Ban,
-  CheckCircle2,
-  Trash2,
   Star,
+  CheckCircle,
 } from "lucide-react";
 
 import {
@@ -31,190 +30,120 @@ import {
 
 import { Button } from "@/components/ui/button";
 
-import type {
-  RestaurantStatusFilter,
-  RestaurantSortOption,
-} from "./RestaurantFilters";
+import type { RestaurantStatusFilter } from "./RestaurantFilters";
 import RestaurantPagination from "./RestaurantPagination";
-
-type RestaurantStatus = "Active" | "Pending" | "Suspended";
-
-type Restaurant = {
-  id: string;
-  name: string;
-  email: string;
-  cuisine: string;
-  rating: number;
-  reviews: number;
-  status: RestaurantStatus;
-  phone: string;
-  joinDate: string;
+import {
+  Restaurant,
+  RestaurantOwnerRequest,
+} from "@/api/admin/type/admin/types-api";
+import { useRestaurantStore } from "@/store/admin/restaurantStore";
+import {
+  getRestaurantStats,
+  sendRestaurantOwnerInvitation,
+  updateRestaurantStatus,
+} from "@/api/admin/restaurant/api";
+import { toast } from "sonner";
+import { useState } from "react";
+import { onboardingStatusStyles } from "./utils/restaurantsTableStatusStyles";
+import RestaurantReviewDialog from "./RestaurantReviewDialog";
+const statusStyles = {
+  active: "border-green-200 bg-green-50 text-green-700",
+  pending: "border-orange-200 bg-orange-50 text-orange-700",
+  suspended: "border-red-200 bg-red-50 text-red-700",
+  rejected: "border-red-300 bg-red-100 text-red-900",
 };
-
-const restaurants: Restaurant[] = [
-  {
-    id: "#R-1",
-    name: "Pizza Palace",
-    email: "pizza@palace.com",
-    cuisine: "Italian",
-    rating: 4.6,
-    reviews: 4,
-    status: "Active",
-    phone: "+91 12345 67890",
-    joinDate: "2026-01-15",
-  },
-  {
-    id: "#R-2",
-    name: "South Indian Meals",
-    email: "southIndian@palace.com",
-    cuisine: "Indian",
-    rating: 4.9,
-    reviews: 100,
-    status: "Active",
-    phone: "+91 12395 67890",
-    joinDate: "2026-01-01",
-  },
-  {
-    id: "#R-3",
-    name: "Spicy Fries",
-    email: "spicy@fries.com",
-    cuisine: "American",
-    rating: 4.6,
-    reviews: 4,
-    status: "Active",
-    phone: "+91 12145 67890",
-    joinDate: "2026-01-15",
-  },
-  {
-    id: "#R-4",
-    name: "Burger House",
-    email: "Burger@house.com",
-    cuisine: "American",
-    rating: 3.6,
-    reviews: 10,
-    status: "Active",
-    phone: "+91 11345 67890",
-    joinDate: "2026-01-10",
-  },
-  {
-    id: "#R-5",
-    name: "Sushi World",
-    email: "Sushi@world.com",
-    cuisine: "japanese",
-    rating: 4.8,
-    reviews: 10,
-    status: "Pending",
-    phone: "+91 12315 67890",
-    joinDate: "2026-01-11",
-  },
-  {
-    id: "#R-6",
-    name: "Pizza House",
-    email: "pizza@house.com",
-    cuisine: "Italian",
-    rating: 4.1,
-    reviews: 1,
-    status: "Active",
-    phone: "+91 12245 67890",
-    joinDate: "2026-03-12",
-  },
-  {
-    id: "#R-7",
-    name: "Healthy Bites",
-    email: "Healthy@bites.com",
-    cuisine: "natural",
-    rating: 4.2,
-    reviews: 2,
-    status: "Suspended",
-    phone: "+91 18345 67890",
-    joinDate: "2026-02-05",
-  },
-  {
-    id: "#R-8",
-    name: "Burger King",
-    email: "Burger@king.com",
-    cuisine: "American",
-    rating: 4.1,
-    reviews: 5,
-    status: "Active",
-    phone: "+91 12347 67890",
-    joinDate: "2026-05-13",
-  },
-];
-
-const statusStyles: Record<RestaurantStatus, string> = {
-  Active: "border-green-200 bg-green-50 text-green-700",
-  Pending: "border-orange-200 bg-orange-50 text-orange-700",
-  Suspended: "border-red-200 bg-red-50 text-red-700",
-};
-
-function formatJoinDate(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 type RestaurantsTableProps = {
+  restaurants: Restaurant[];
+  ownerRequests: RestaurantOwnerRequest[];
+  onOwnerRequestsChange: (requests: RestaurantOwnerRequest[]) => void;
+  onReviewComplete: () => Promise<void>;
   activeStatus: RestaurantStatusFilter;
-  search: string;
-  sortBy: RestaurantSortOption;
-  currentPage: number;
+  loading: boolean;
+  totalItems: number;
+  onTotalItemsChange: (total: number) => void;
+  currentPage: number;  
   pageSize: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 };
 
 export default function RestaurantsTable({
+  restaurants,
+  ownerRequests,
+  onOwnerRequestsChange,
+  onReviewComplete,
   activeStatus,
-  search,
-  sortBy,
+  loading,
+  totalItems,
+  onTotalItemsChange,
   currentPage,
   pageSize,
   onPageChange,
   onPageSizeChange,
 }: RestaurantsTableProps) {
-  const searchText = search.toLowerCase().trim();
-
-  const filteredRestaurants = restaurants.filter((restaurant) => {
-    const matchesStatus =
-      activeStatus === "All" || restaurant.status === activeStatus;
-
-    const matchesSearch =
-      restaurant.id.toLowerCase().includes(searchText) ||
-      restaurant.name.toLowerCase().includes(searchText) ||
-      restaurant.email.toLowerCase().includes(searchText) ||
-      restaurant.cuisine.toLowerCase().includes(searchText);
-
-    return matchesStatus && matchesSearch;
-  });
-
-  const sortedRestaurants = [...filteredRestaurants].sort((a, b) => {
-    switch (sortBy) {
-      case "name":
-        return a.name.localeCompare(b.name);
-
-      case "rating":
-        return b.rating - a.rating;
-
-      case "newest":
-      default:
-        return new Date(b.joinDate).getTime() - new Date(a.joinDate).getTime();
-    }
-  });
-
-  const startIndex = (currentPage - 1) * pageSize;
-
-  const paginatedRestaurants = sortedRestaurants.slice(
-    startIndex,
-    startIndex + pageSize,
-  );
-
   const handleAction = (action: string, restaurant: Restaurant) => {
     console.log(`${action}: ${restaurant.name}`);
   };
+
+  const [updateId, setUpdateId] = useState<string | null>(null);
+  const [invitingId, setInvitingId] = useState<number | null>(null);
+  const setStats = useRestaurantStore((state) => state.setStats);
+  const removeRestaurant = useRestaurantStore(
+    (state) => state.removeRestaurant,
+  );
+  const updateRestaurant = useRestaurantStore(
+    (state) => state.updateRestaurant,
+  );
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState<
+    number | null
+  >(null);
+  const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+
+  async function handleStatusChange(
+    id: string,
+    newStatus: "active" | "pending" | "suspended",
+  ) {
+    try {
+      setUpdateId(id);
+      await updateRestaurantStatus(String(id), newStatus);
+      toast.success("Restaurant status updated successfully");
+      const Stats = await getRestaurantStats();
+      setStats(Stats);
+      if (activeStatus !== "All") {
+        removeRestaurant(Number(id));
+        onTotalItemsChange(Math.max(0, totalItems - 1));
+      } else {
+        updateRestaurant(Number(id), newStatus);
+      }
+    } catch {
+      toast.error("failed to update restaurant");
+    } finally {
+      setUpdateId(null);
+    }
+  }
+
+  async function handleSendInvitation(userId: number) {
+    try {
+      setInvitingId(userId);
+
+      await sendRestaurantOwnerInvitation(userId);
+
+      onOwnerRequestsChange(
+        ownerRequests.map((owner) =>
+          owner.id === userId
+            ? { ...owner, onboardingStatus: "invited" }
+            : owner,
+        ),
+      );
+
+      toast.success("Invitation sent successfully");
+    } catch {
+      toast.error("Failed to send invitation");
+    } finally {
+      setInvitingId(null);
+    }
+  }
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
@@ -240,14 +169,20 @@ export default function RestaurantsTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedRestaurants.length > 0 ? (
-              paginatedRestaurants.map((restaurant) => (
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} className="h-32 text-center">
+                  loading restaurants...
+                </TableCell>
+              </TableRow>
+            ) : restaurants.length > 0 ? (
+              restaurants.map((restaurant) => (
                 <TableRow key={restaurant.id}>
                   <TableCell className="font-medium">{restaurant.id}</TableCell>
                   <TableCell>
                     <div className="font-medium">{restaurant.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {restaurant.email}
+                      {restaurant.name}
                     </div>
                   </TableCell>
 
@@ -258,7 +193,7 @@ export default function RestaurantsTable({
                       <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                       <span className="font-medium">{restaurant.rating}</span>
                       <span className="text-xs text-muted-foreground">
-                        ({restaurant.reviews.toLocaleString("en-IN")})
+                        ({restaurant.rating})
                       </span>
                     </div>
                   </TableCell>
@@ -273,11 +208,11 @@ export default function RestaurantsTable({
                   </TableCell>
 
                   <TableCell>
-                    <div className="text-sm">{restaurant.phone}</div>
+                    <div className="text-sm">{restaurant.contact}</div>
                   </TableCell>
 
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {formatJoinDate(restaurant.joinDate)}
+                  <TableCell className="text-muted-foreground">
+                    {restaurant.joinDate}
                   </TableCell>
 
                   <TableCell className="text-right">
@@ -309,35 +244,35 @@ export default function RestaurantsTable({
                           Edit
                         </DropdownMenuItem>
 
-                        <DropdownMenuSeparator />
-
-                        {restaurant.status === "Pending" && (
-                          <DropdownMenuItem
-                            onClick={() => handleAction("Approve", restaurant)}
-                          >
-                            <CheckCircle2 className="mr-2 h-4 w-4" />
-                            Approve
-                          </DropdownMenuItem>
+                        {(restaurant.status === "active" ||
+                          restaurant.status === "suspended") && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              disabled={Number(updateId) === restaurant.id}
+                              onClick={() =>
+                                handleStatusChange(
+                                  String(restaurant.id),
+                                  restaurant.status === "active"
+                                    ? "suspended"
+                                    : "active",
+                                )
+                              }
+                            >
+                              {restaurant.status === "active" ? (
+                                <>
+                                  <Ban className="mr-2 h-4 w-4" />
+                                  Suspend Restaurant
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle className="mr-2 h-4 w-4" />
+                                  Activate Restaurant
+                                </>
+                              )}
+                            </DropdownMenuItem>
+                          </>
                         )}
-
-                        {restaurant.status !== "Suspended" && (
-                          <DropdownMenuItem
-                            onClick={() => handleAction("Suspend", restaurant)}
-                          >
-                            <Ban className="mr-2 h-4 w-4" />
-                            Suspend
-                          </DropdownMenuItem>
-                        )}
-
-                        <DropdownMenuSeparator />
-
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={() => handleAction("Delete", restaurant)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -356,9 +291,117 @@ export default function RestaurantsTable({
           </TableBody>
         </Table>
       </div>
+      <div className="border-t p-5">
+        <h2 className="text-lg font-semibold">Restaurant Owner Onboarding</h2>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Track restaurant owner invitations and onboarding progress.
+        </p>
+      </div>
+
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>ID</TableHead>
+              <TableHead>Owner</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Onboarding Status</TableHead>
+              <TableHead>Registered Date</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
+            {ownerRequests.length > 0 ? (
+              ownerRequests.map((owner) => {
+                const status = onboardingStatusStyles[owner.onboardingStatus];
+
+                return (
+                  <TableRow key={owner.id}>
+                    <TableCell className="font-medium">{owner.id}</TableCell>
+
+                    <TableCell className="font-medium">
+                      {owner.onboardingStatus === "pending_review" &&
+                      owner.restaurant?.id ? (
+                        <button
+                          type="button"
+                          className="text-primary underline hover:text-primary/80"
+                          onClick={() => {
+                            setSelectedRestaurantId(owner.restaurant!.id);
+                            setReviewDialogOpen(true);
+                          }}
+                        >
+                          {owner.username}
+                        </button>
+                      ) : (
+                        owner.username
+                      )}
+                    </TableCell>
+
+                    <TableCell>{owner.email}</TableCell>
+
+                    <TableCell>
+                      <Badge variant="outline" className={status.className}>
+                        {status.label}
+                      </Badge>
+                    </TableCell>
+
+                    <TableCell className="text-muted-foreground">
+                      {new Date(owner.createdAt).toLocaleDateString()}
+                    </TableCell>
+
+                    <TableCell className="text-right">
+                      {owner.onboardingStatus === "pending_invitation" && (
+                        <Button
+                          size="sm"
+                          disabled={invitingId === owner.id}
+                          onClick={() => handleSendInvitation(owner.id)}
+                        >
+                          {invitingId === owner.id
+                            ? "Sending..."
+                            : "Send Invitation"}
+                        </Button>
+                      )}
+
+                      {owner.onboardingStatus === "invited" && (
+                        <Badge variant="secondary">Invitation Sent</Badge>
+                      )}
+
+                      {owner.onboardingStatus === "profile_pending" && (
+                        <Badge variant="secondary">Awaiting Profile</Badge>
+                      )}
+
+                      {owner.onboardingStatus === "pending_review" && (
+                        <Badge variant="secondary">Review Required</Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  No restaurant owner requests found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+
+        <RestaurantReviewDialog
+          restaurantId={selectedRestaurantId}
+          open={reviewDialogOpen}
+          onOpenChange={setReviewDialogOpen}
+          onReviewComplete={onReviewComplete}
+        />
+      </div>
       <RestaurantPagination
         currentPage={currentPage}
-        totalItems={sortedRestaurants.length}
+        totalItems={totalItems}
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}

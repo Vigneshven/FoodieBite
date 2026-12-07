@@ -1,18 +1,23 @@
 import {
+  changeCustomerStatus,
   getCustomers,
-  removeCustomer,
-  updateStatus,
+  getCustomerStatistics,
 } from "@/backend/controller/admin/customerController";
-import { Router } from "express";
 import { requireAuth } from "@/backend/middleware/requireAuth";
 import { requireRole } from "@/backend/middleware/requireRole";
+import { Router } from "express";
 
 const router = Router();
 
-router.use(requireAuth, requireRole("admin"));
+router.get("/", requireAuth, requireRole("admin"), getCustomers);
 
-router.get("/", getCustomers);
-router.delete("/:email", removeCustomer);
-router.put("/:email/:status", updateStatus);
+router.patch(
+  "/:id/status",
+  requireAuth,
+  requireRole("admin"),
+  changeCustomerStatus,
+);
+
+router.get("/stats", requireAuth, requireRole("admin"), getCustomerStatistics);
 
 export default router;
