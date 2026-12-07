@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { MenuCategory } from "@/api/restaurantOwner/type/types";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -10,14 +10,7 @@ import {
 } from "@/components/ui/table";
 import { Pencil, Trash2, Utensils } from "lucide-react";
 
-export type Category = {
-  id: string;
-  name: string;
-  description: string;
-  dishCount: number;
-  status: "Active" | "Inactive";
-  createdAt: string;
-};
+export type Category = MenuCategory;
 
 type CategoryTableProps = {
   categories: Category[];
@@ -36,13 +29,12 @@ export default function CategoryTable({
         <TableHeader>
           <TableRow>
             <TableHead>Category</TableHead>
-            <TableHead>Description</TableHead>
             <TableHead>Dishes</TableHead>
-            <TableHead>Status</TableHead>
             <TableHead>Created Date</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
+
         <TableBody>
           {categories.length > 0 ? (
             categories.map((category) => (
@@ -58,22 +50,16 @@ export default function CategoryTable({
                 </TableCell>
 
                 <TableCell className="font-medium">
-                  {category.description}
+                  {category._count?.menuItems ?? 0}
                 </TableCell>
-
-                <TableCell>{category.dishCount}</TableCell>
 
                 <TableCell>
-                  <Badge
-                    variant={
-                      category.status === "Active" ? "default" : "secondary"
-                    }
-                  >
-                    {category.status}
-                  </Badge>
+                  {new Date(category.createdAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </TableCell>
-
-                <TableCell>{category.createdAt}</TableCell>
 
                 <TableCell>
                   <div className="flex justify-end gap-2">
@@ -99,7 +85,7 @@ export default function CategoryTable({
           ) : (
             <TableRow>
               <TableCell
-                colSpan={6}
+                colSpan={4}
                 className="h-32 text-center text-muted-foreground"
               >
                 No categories found.

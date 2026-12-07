@@ -4,6 +4,8 @@ node_modules
 
 generated/
 
+/public/uploads/menu-items
+
 # production
 /dist
 ecosystem.config.js

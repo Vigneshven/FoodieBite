@@ -1,8 +1,6 @@
 import { subscribeToNotification } from "@/backend/lib/notificationPubSub";
 import {
   countUnReadNotification,
-  findLastestNotificationId,
-  findNewNotifications,
   findNotifications,
   markNotificationAsRead,
 } from "@/backend/model/notification/notificationModel";
@@ -16,10 +14,6 @@ export async function streamNotification(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const lastNotificationId = await findLastestNotificationId(req.id);
-
-  let lastSentId = lastNotificationId;
-  let isPolling = false;
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache , no-transform");
   res.setHeader("Connection", "keep-alive");
@@ -30,6 +24,7 @@ export async function streamNotification(
   res.write(
     `event: connected\ndata: ${JSON.stringify({
       message: "Notification stream connected",
+    })}\n\n`,
     })}\n\n`,
   );
 
@@ -60,11 +55,19 @@ export async function streamNotification(
         })}\n\n`,
       );
       res.end();
+    if (!res.destroyed || !res.writableEnded) {
+      res.write(
+        `event: error\data: ${JSON.stringify({
+          message: "Notification service temporary unavailable",
+        })}\n\n`,
+      );
+      res.end();
     }
     return;
   }
 
   const heartbeat = setInterval(() => {
+    if (!res.destroyed && !res.writableEnded) {
     if (!res.destroyed && !res.writableEnded) {
       res.write(": heartbeat\n\n");
     }

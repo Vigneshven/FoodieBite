@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@base-ui/react";
+import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
 export type RecentOrder = {

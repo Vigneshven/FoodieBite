@@ -28,7 +28,7 @@ export default function OrderItems({ items }: OrderItemsProps) {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-lg">
                 <Image
-                  src={item.image}
+                  src={item.image ?? ""}
                   alt={item.name}
                   fill
                   className="object-cover"

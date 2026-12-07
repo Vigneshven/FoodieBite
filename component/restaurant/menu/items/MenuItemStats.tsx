@@ -1,33 +1,48 @@
+import { MenuItem } from "@/api/restaurantOwner/type/types";
 import { CheckCircle, Layers, Utensils, XCircle } from "lucide-react";
 
-const stats = [
-  {
-    title: "Total Menu Items",
-    value: "48",
-    description: "Across all categories",
-    icon: Utensils,
-  },
-  {
-    title: "Available Items",
-    value: "36",
-    description: "Currently available",
-    icon: CheckCircle,
-  },
-  {
-    title: "Unavailable Items",
-    value: "12",
-    description: "Currently unavailable",
-    icon: XCircle,
-  },
-  {
-    title: "Categories",
-    value: "8",
-    description: "Organized menu categories",
-    icon: Layers,
-  },
-];
+type MenuItemStatsProps = {
+  menuItems: MenuItem[];
+};
 
-export default function MenuItemStats() {
+export default function MenuItemStats({ menuItems = [] }: MenuItemStatsProps) {
+  const totalItems = menuItems.length;
+  const availableItems = menuItems.filter((item) => item.isAvailable).length;
+  const unavailableItems = totalItems - availableItems;
+
+  const categories = new Set(
+    menuItems
+      .map((item) => item.category?.name)
+      .filter((category): category is string => Boolean(category)),
+  ).size;
+
+  const stats = [
+    {
+      title: "Total Menu Items",
+      value: totalItems,
+      description: "Across all categories",
+      icon: Utensils,
+    },
+    {
+      title: "Available Items",
+      value: availableItems,
+      description: "Currently available",
+      icon: CheckCircle,
+    },
+    {
+      title: "Unavailable Items",
+      value: unavailableItems,
+      description: "Currently unavailable",
+      icon: XCircle,
+    },
+    {
+      title: "Categories",
+      value: categories,
+      description: "Organized menu categories",
+      icon: Layers,
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => {

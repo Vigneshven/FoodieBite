@@ -10,16 +10,9 @@ import {
 } from "@/components/ui/table";
 import { Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
+import { MenuItem as menuItem } from "@/api/restaurantOwner/type/types";
 
-export type MenuItem = {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-  category: string;
-  price: string;
-  availability: "Available" | "Unavailable";
-};
+export type MenuItem = menuItem;
 
 type MenuItemTableProps = {
   menuItems: MenuItem[];
@@ -32,6 +25,7 @@ export default function MenuItemTable({
   onEdit,
   onDelete,
 }: MenuItemTableProps) {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
   return (
     <div className="rounded-xl border bg-card">
       <Table>
@@ -39,6 +33,7 @@ export default function MenuItemTable({
           <TableRow>
             <TableHead>Menu Item</TableHead>
             <TableHead>Category</TableHead>
+            <TableHead>Food Type</TableHead>
             <TableHead>Price</TableHead>
             <TableHead>Availability</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -46,66 +41,79 @@ export default function MenuItemTable({
         </TableHeader>
         <TableBody>
           {menuItems.length > 0 ? (
-            menuItems.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {item.image && (
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      )}
-                    </div>
+            menuItems.map((item) => {
+              const imageUrl = item.image
+                ? item.image.startsWith("http")
+                  ? item.image
+                  : `${apiUrl.replace(/\/$/, "")}/${item.image.replace(/^\//, "")}`
+                : "";
+              return (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {imageUrl && (
+                          <Image
+                            src={imageUrl}
+                            alt={item.name}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        )}
+                      </div>
 
-                    <div className="space-y-1">
-                      <p className="font-medium">{item.name}</p>
-                      <p className="max-w-55 text-xs text-muted-foreground">
-                        {item.description}
-                      </p>
+                      <div className="space-y-1">
+                        <p className="font-medium">{item.name}</p>
+                        <p className="max-w-55 text-xs text-muted-foreground">
+                          {item.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline">{item.category}</Badge>
-                </TableCell>
-                <TableCell className="font-medium">₹{item.price}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      item.availability === "Available"
-                        ? "default"
-                        : "secondary"
-                    }
-                  >
-                    {item.availability}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEdit(item)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{item.category?.name}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="outline"
+                      className={
+                        item.foodType === "veg"
+                          ? "border-green-600 text-green-600"
+                          : "border-red-600 text-red-600"
+                      }
                     >
-                      <Pencil className="size-4" />
-                    </Button>
+                      {item.foodType === "veg" ? "Veg" : "Non-veg"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-medium">₹{item.price}</TableCell>
+                  <TableCell>
+                    <Badge variant={item.isAvailable ? "default" : "secondary"}>
+                      {item.isAvailable ? "Available" : "Unavailable"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEdit(item)}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
 
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDelete(item)}
-                    >
-                      <Trash2 className="size-4 text-red-500" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDelete(item)}
+                      >
+                        <Trash2 className="size-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })
           ) : (
             <TableRow>
               <TableCell

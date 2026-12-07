@@ -33,3 +33,81 @@ export type AcceptRestaurantInvitationResponse = {
     onboardingStatus: string;
   };
 };
+
+// menu category
+
+export type MenuCategory = {
+  id: number;
+  name: string;
+  restaurantId: number;
+  createdAt: string;
+  updatedAt: string;
+  _count?: {
+    menuItems: number;
+  };
+};
+
+export type CreateMenuCategory = {
+  name: string;
+};
+
+export type UpdateMenuCategory = {
+  name: string;
+};
+
+export type MenuCategoriesResponse = {
+  message: string;
+  data: MenuCategory[];
+};
+
+export type MenuCategoryResponse = {
+  message: string;
+  data: MenuCategory;
+};
+
+// menu items
+
+export type MenuItem = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: string;
+  image: string | null;
+  categoryId: number | null;
+  category: MenuCategory | null;
+  foodType: "veg" | "non_veg";
+  isAvailable: boolean;
+  restaurantId: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateMenuItemData = {
+  name: string;
+  description?: string;
+  price: number;
+  image?: string;
+  categoryId?: number | null;
+  foodType: "veg" | "non_veg";
+  isAvailable?: boolean;
+};
+
+export type UpdateMenuItemData = {
+  name?: string;
+  description?: string;
+  price?: number;
+  image?: string;
+  categoryId?: number | null;
+  foodType?: "veg" | "non_veg";
+  isAvailable?: boolean;
+};
+
+export type MenuItemsResponse = {
+  message: string;
+  data: MenuItem[];
+};
+
+export type MenuItemResponse = {
+  message: string;
+  data: MenuItem;
+};

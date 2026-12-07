@@ -22,7 +22,7 @@ const customer = {
   email: "test1@gmail.com",
   phone: "+91 12345 67890",
   address: "vellore",
-  customerType: "VIP",
+  customerType: "VIP" as const,
 };
 
 const restaurant = {
@@ -42,7 +42,7 @@ const partner = {
   rating: 4.5,
   totalDeliveries: 10,
   joinedDate: "Jan 12, 2026",
-  status: "On Delivery",
+  status: "On Delivery" as const,
 };
 
 const orderItems = [

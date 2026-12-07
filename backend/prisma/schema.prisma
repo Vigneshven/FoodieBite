@@ -23,6 +23,7 @@ model customers {
   restaurant               restaurants?
   invitationAcceptanceJobs invitation_acceptance_jobs[]
   notifications            notifications[]              @relation("NotificationRecipient")
+  aiConversations          ai_conversations[]
 }
 
 model restaurants {
@@ -52,6 +53,53 @@ model restaurants {
   openingHours Json?
   ownerId      Int?       @unique
   owner        customers? @relation(fields: [ownerId], references: [id])
+
+  menuItems      menu_items[]
+  menuCategories menu_categories[]
+}
+
+model menu_items {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(255)
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  image       String? @db.Text
+
+  categoryId Int?
+  category   menu_categories? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  foodType    menu_food_type
+  isAvailable Boolean        @default(true)
+
+  restaurantId Int
+  restaurant   restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([restaurantId, isAvailable])
+  @@index([restaurantId, categoryId])
+  @@index([restaurantId, foodType])
+}
+
+enum menu_food_type {
+  veg
+  non_veg
+}
+
+model menu_categories {
+  id           Int         @id @default(autoincrement())
+  name         String      @db.VarChar(100)
+  restaurantId Int
+  restaurant   restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  menuItems menu_items[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
 }
 
 model restaurant_invitations {
@@ -188,4 +236,19 @@ model notifications {
   recipient customers @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, isRead, createdAt])
+}
+
+// for aiconversation to change title
+
+model ai_conversations {
+  id         Int      @id @default(autoincrement())
+  sessionId  String   @unique @db.VarChar(255)
+  customerId Int
+  title      String   @db.VarChar(255)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer customers @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, updatedAt])
 }

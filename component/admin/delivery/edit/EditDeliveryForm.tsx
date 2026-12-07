@@ -223,7 +223,10 @@ export default function EditDeliveryForm({ orderId }: EditDeliveryFormProps) {
               onChange={(value) => {
                 setDeliveryAssignment(value);
 
-                form.setValue("deliveryAssignment", value, {
+                form.setValue("deliveryAssignment", {
+                  ...value,
+                  partnerId: value.partnerId ?? "",
+                }, {
                   shouldValidate: true,
                 });
               }}

@@ -10,4 +10,18 @@ export default defineConfig({
   datasource: {
     url: env("DB_URL"),
   },
+
+  experimental: {
+    externalTables: true,
+  },
+
+  tables: {
+    external: [
+      "adk_internal_metadata",
+      "app_states",
+      "events",
+      "sessions",
+      "user_states",
+    ],
+  },
 });
