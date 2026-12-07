@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules/
+prisma/
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,6 +10,7 @@ node_modules/
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+/backend/generated/prisma
 
 # testing
 /coverage
@@ -47,3 +49,6 @@ next-env.d.ts
 # Ignore all jpg files inside the restaurant upload directories
 backend/public/uploads/restaurants/image/*.jpg
 backend/public/uploads/restaurants/logo/*.jpg
+
+/.opencode
+AGENTS.md

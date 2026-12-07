@@ -46,12 +46,15 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { onboardingStatusStyles } from "./utils/restaurantsTableStatusStyles";
 import RestaurantReviewDialog from "./RestaurantReviewDialog";
+
 const statusStyles = {
   active: "border-green-200 bg-green-50 text-green-700",
   pending: "border-orange-200 bg-orange-50 text-orange-700",
   suspended: "border-red-200 bg-red-50 text-red-700",
   rejected: "border-red-300 bg-red-100 text-red-900",
 };
+
+const cellClassName = "px-3 py-3 sm:px-4 text-xs sm:text-sm";
 
 type RestaurantsTableProps = {
   restaurants: Restaurant[];
@@ -62,10 +65,15 @@ type RestaurantsTableProps = {
   loading: boolean;
   totalItems: number;
   onTotalItemsChange: (total: number) => void;
-  currentPage: number;  
+  currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  ownerTotalItems: number;
+  ownerCurrentPage: number;
+  ownerPageSize: number;
+  onOwnerPageChange: (page: number) => void;
+  onOwnerPageSizeChange: (size: number) => void;
 };
 
 export default function RestaurantsTable({
@@ -81,6 +89,11 @@ export default function RestaurantsTable({
   pageSize,
   onPageChange,
   onPageSizeChange,
+  ownerTotalItems,
+  ownerCurrentPage,
+  ownerPageSize,
+  onOwnerPageChange,
+  onOwnerPageSizeChange,
 }: RestaurantsTableProps) {
   const handleAction = (action: string, restaurant: Restaurant) => {
     console.log(`${action}: ${restaurant.name}`);
@@ -146,76 +159,91 @@ export default function RestaurantsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="border-b p-5">
-        <h2 className="text-lg font-semibold">All Restaurants</h2>
-
-        <p className="mt-1 text-sm text-muted-foreground">
+    <div className="w-full max-w-full overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="border-b p-4 sm:p-6">
+        <h2 className="text-base font-semibold sm:text-lg">All Restaurants</h2>
+        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
           View and manage restaurants on your platform.
         </p>
       </div>
-      <div className="overflow-x-auto">
-        <Table>
+      <div className="w-full overflow-x-auto">
+        <Table aria-label="All restaurants" className="w-full min-w-160">
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Restaurant</TableHead>
-              <TableHead>Cuisine</TableHead>
-              <TableHead>Rating</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>Join Date</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={cellClassName}>ID</TableHead>
+              <TableHead className={cellClassName}>Restaurant</TableHead>
+              <TableHead className={cellClassName}>Cuisine</TableHead>
+              <TableHead className={cellClassName}>Rating</TableHead>
+              <TableHead className={cellClassName}>Status</TableHead>
+              <TableHead className={cellClassName}>Contact</TableHead>
+              <TableHead className={cellClassName}>Join Date</TableHead>
+              <TableHead className={`${cellClassName} text-right`}>
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-32 text-center">
-                  loading restaurants...
+                <TableCell
+                  colSpan={8}
+                  className={`${cellClassName} h-32 text-center text-muted-foreground`}
+                >
+                  Loading restaurants...
                 </TableCell>
               </TableRow>
             ) : restaurants.length > 0 ? (
               restaurants.map((restaurant) => (
                 <TableRow key={restaurant.id}>
-                  <TableCell className="font-medium">{restaurant.id}</TableCell>
-                  <TableCell>
-                    <div className="font-medium">{restaurant.name}</div>
-                    <div className="text-xs text-muted-foreground">
+                  <TableCell className={`${cellClassName} font-medium`}>
+                    {restaurant.id}
+                  </TableCell>
+                  <TableCell className={cellClassName}>
+                    <div className="font-medium truncate max-w-30 sm:max-w-none">
+                      {restaurant.name}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground truncate max-w-30 sm:max-w-none">
                       {restaurant.name}
                     </div>
                   </TableCell>
 
-                  <TableCell>{restaurant.cuisine}</TableCell>
+                  <TableCell className={cellClassName}>
+                    <span className="truncate block max-w-25 sm:max-w-none">
+                      {restaurant.cuisine}
+                    </span>
+                  </TableCell>
 
-                  <TableCell>
+                  <TableCell className={cellClassName}>
                     <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="font-medium">{restaurant.rating}</span>
-                      <span className="text-xs text-muted-foreground">
-                        ({restaurant.rating})
+                      <Star className="size-3.5 sm:size-4 shrink-0 fill-yellow-400 text-yellow-400" />
+                      <span className="font-medium tabular-nums">
+                        {restaurant.rating}
                       </span>
                     </div>
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell className={cellClassName}>
                     <Badge
                       variant="outline"
-                      className={statusStyles[restaurant.status]}
+                      className={`${statusStyles[restaurant.status]} capitalize text-[10px] sm:text-xs`}
                     >
                       {restaurant.status}
                     </Badge>
                   </TableCell>
 
-                  <TableCell>
-                    <div className="text-sm">{restaurant.contact}</div>
+                  <TableCell className={cellClassName}>
+                    <div className="text-xs sm:text-sm truncate max-w-27.5 sm:max-w-none">
+                      {restaurant.contact}
+                    </div>
                   </TableCell>
 
-                  <TableCell className="text-muted-foreground">
+                  <TableCell
+                    className={`${cellClassName} text-muted-foreground whitespace-nowrap`}
+                  >
                     {restaurant.joinDate}
                   </TableCell>
 
-                  <TableCell className="text-right">
+                  <TableCell className={`${cellClassName} text-right`}>
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
@@ -226,21 +254,21 @@ export default function RestaurantsTable({
                           />
                         }
                       >
-                        <MoreHorizontal className="h-4 w-4" />
+                        <MoreHorizontal className="size-4" />
                       </DropdownMenuTrigger>
 
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuContent align="end" className="min-w-48">
                         <DropdownMenuItem
                           onClick={() => handleAction("View", restaurant)}
                         >
-                          <Eye className="mr-2 h-4 w-4" />
+                          <Eye className="mr-2 size-4 shrink-0" />
                           View Details
                         </DropdownMenuItem>
 
                         <DropdownMenuItem
                           onClick={() => handleAction("Edit", restaurant)}
                         >
-                          <Pencil className="mr-2 h-4 w-4" />
+                          <Pencil className="mr-2 size-4 shrink-0" />
                           Edit
                         </DropdownMenuItem>
 
@@ -261,12 +289,12 @@ export default function RestaurantsTable({
                             >
                               {restaurant.status === "active" ? (
                                 <>
-                                  <Ban className="mr-2 h-4 w-4" />
+                                  <Ban className="mr-2 size-4 shrink-0" />
                                   Suspend Restaurant
                                 </>
                               ) : (
                                 <>
-                                  <CheckCircle className="mr-2 h-4 w-4" />
+                                  <CheckCircle className="mr-2 size-4 shrink-0" />
                                   Activate Restaurant
                                 </>
                               )}
@@ -282,7 +310,7 @@ export default function RestaurantsTable({
               <TableRow>
                 <TableCell
                   colSpan={8}
-                  className="h-32 text-center text-muted-foreground"
+                  className={`${cellClassName} h-32 text-center text-muted-foreground`}
                 >
                   No restaurants found.
                 </TableCell>
@@ -291,24 +319,39 @@ export default function RestaurantsTable({
           </TableBody>
         </Table>
       </div>
-      <div className="border-t p-5">
-        <h2 className="text-lg font-semibold">Restaurant Owner Onboarding</h2>
 
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="px-2 sm:px-4 py-2 border-t">
+        <RestaurantPagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
+      </div>
+      <div className="border-t border-b p-4 sm:p-6 mt-4">
+        <h2 className="text-base font-semibold sm:text-lg">
+          Restaurant Owner Onboarding
+        </h2>
+        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
           Track restaurant owner invitations and onboarding progress.
         </p>
       </div>
-
-      <div className="overflow-x-auto">
-        <Table>
+      <div className="w-full overflow-x-auto">
+        <Table
+          aria-label="Restaurant owner onboarding"
+          className="w-full min-w-150"
+        >
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Onboarding Status</TableHead>
-              <TableHead>Registered Date</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={cellClassName}>ID</TableHead>
+              <TableHead className={cellClassName}>Owner</TableHead>
+              <TableHead className={cellClassName}>Email</TableHead>
+              <TableHead className={cellClassName}>Onboarding Status</TableHead>
+              <TableHead className={cellClassName}>Registered Date</TableHead>
+              <TableHead className={`${cellClassName} text-right`}>
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -319,14 +362,16 @@ export default function RestaurantsTable({
 
                 return (
                   <TableRow key={owner.id}>
-                    <TableCell className="font-medium">{owner.id}</TableCell>
+                    <TableCell className={`${cellClassName} font-medium`}>
+                      {owner.id}
+                    </TableCell>
 
-                    <TableCell className="font-medium">
+                    <TableCell className={`${cellClassName} font-medium`}>
                       {owner.onboardingStatus === "pending_review" &&
                       owner.restaurant?.id ? (
                         <button
                           type="button"
-                          className="text-primary underline hover:text-primary/80"
+                          className="text-left text-primary underline hover:text-primary/80 truncate block max-w-30 sm:max-w-none"
                           onClick={() => {
                             setSelectedRestaurantId(owner.restaurant!.id);
                             setReviewDialogOpen(true);
@@ -335,26 +380,37 @@ export default function RestaurantsTable({
                           {owner.username}
                         </button>
                       ) : (
-                        owner.username
+                        <span className="truncate block max-w-30 sm:max-w-none">
+                          {owner.username}
+                        </span>
                       )}
                     </TableCell>
 
-                    <TableCell>{owner.email}</TableCell>
+                    <TableCell className={cellClassName}>
+                      <span className="truncate block max-w-35 sm:max-w-none">
+                        {owner.email}
+                      </span>
+                    </TableCell>
 
-                    <TableCell>
-                      <Badge variant="outline" className={status.className}>
+                    <TableCell className={cellClassName}>
+                      <Badge
+                        variant="outline"
+                        className={`${status.className} text-[10px] sm:text-xs`}
+                      >
                         {status.label}
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="text-muted-foreground">
+                    <TableCell
+                      className={`${cellClassName} text-muted-foreground whitespace-nowrap`}
+                    >
                       {new Date(owner.createdAt).toLocaleDateString()}
                     </TableCell>
-
-                    <TableCell className="text-right">
+                    <TableCell className={`${cellClassName} text-right`}>
                       {owner.onboardingStatus === "pending_invitation" && (
                         <Button
                           size="sm"
+                          className="whitespace-nowrap h-7 text-xs sm:h-8 sm:text-sm"
                           disabled={invitingId === owner.id}
                           onClick={() => handleSendInvitation(owner.id)}
                         >
@@ -365,15 +421,30 @@ export default function RestaurantsTable({
                       )}
 
                       {owner.onboardingStatus === "invited" && (
-                        <Badge variant="secondary">Invitation Sent</Badge>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] sm:text-xs"
+                        >
+                          Invitation Sent
+                        </Badge>
                       )}
 
                       {owner.onboardingStatus === "profile_pending" && (
-                        <Badge variant="secondary">Awaiting Profile</Badge>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] sm:text-xs"
+                        >
+                          Awaiting Profile
+                        </Badge>
                       )}
 
                       {owner.onboardingStatus === "pending_review" && (
-                        <Badge variant="secondary">Review Required</Badge>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] sm:text-xs"
+                        >
+                          Review Required
+                        </Badge>
                       )}
                     </TableCell>
                   </TableRow>
@@ -383,7 +454,7 @@ export default function RestaurantsTable({
               <TableRow>
                 <TableCell
                   colSpan={6}
-                  className="h-24 text-center text-muted-foreground"
+                  className={`${cellClassName} h-24 text-center text-muted-foreground`}
                 >
                   No restaurant owner requests found.
                 </TableCell>
@@ -391,21 +462,25 @@ export default function RestaurantsTable({
             )}
           </TableBody>
         </Table>
+      </div>
 
-        <RestaurantReviewDialog
-          restaurantId={selectedRestaurantId}
-          open={reviewDialogOpen}
-          onOpenChange={setReviewDialogOpen}
-          onReviewComplete={onReviewComplete}
+      <RestaurantReviewDialog
+        restaurantId={selectedRestaurantId}
+        open={reviewDialogOpen}
+        onOpenChange={setReviewDialogOpen}
+        onReviewComplete={onReviewComplete}
+      />
+
+      <div className="px-2 sm:px-4 py-2 border-t">
+        <RestaurantPagination
+          currentPage={ownerCurrentPage}
+          totalItems={ownerTotalItems}
+          pageSize={ownerPageSize}
+          onPageChange={onOwnerPageChange}
+          onPageSizeChange={onOwnerPageSizeChange}
+          itemLabel="owner requests"
         />
       </div>
-      <RestaurantPagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
     </div>
   );
 }

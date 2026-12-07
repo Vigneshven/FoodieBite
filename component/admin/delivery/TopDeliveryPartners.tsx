@@ -61,7 +61,7 @@ export default function TopDeliveryPartners() {
       </CardHeader>
       <CardContent className="space-y-5">
         {deliveryPartners.map((partners, index) => (
-          <div key={partners.id} className="flex items-center gap-3">
+          <div key={partners.id} className="flex flex-wrap items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
               {index === 0 ? (
                 <Medal className="h-5 w-5 text-yellow-500" />
@@ -74,7 +74,7 @@ export default function TopDeliveryPartners() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center">
               <Bike className="h-5 w-5" />
             </div>
-            <div className="flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-semibold">{partners.name}</p>
                 {index === 0 && (
@@ -83,23 +83,27 @@ export default function TopDeliveryPartners() {
                   </Badge>
                 )}
               </div>
+              <p className="break-words text-xs text-muted-foreground sm:hidden">
+                {partners.email} · {partners.deliveries} deliveries · ★{" "}
+                {partners.rating}
+              </p>
             </div>
-            <p className="text-xs font-bold text-muted-foreground">
+            <p className="hidden text-xs font-bold text-muted-foreground lg:block">
               {partners.email}
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-bold">
+            <div className="hidden shrink-0 items-center gap-2 text-xs font-bold text-muted-foreground sm:flex">
               <span>{partners.deliveries}</span>
               <span className="flex items-center gap-1">
                 <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
                 {partners.rating}
               </span>
             </div>
-            <div className="text-right shrink-0">
+            <div className="shrink-0 text-right">
               <div className="flex items-center justify-end gap-1 text-sm font-bold text-muted-foreground">
                 <TrendingUp className="h-3 w-3 text-green-500 font-bold" />
                 {partners.successRate}%
               </div>
-              <p className="mt-1 text-xs text-muted-foreground font-bold">
+              <p className="mt-1 text-xs font-bold text-muted-foreground">
                 Success rate
               </p>
             </div>

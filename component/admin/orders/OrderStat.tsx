@@ -62,31 +62,31 @@ export default function OrderStat() {
         const Icon = item.icon;
         const TrendIcon = item.trend === "up" ? TrendingUp : TrendingDown;
         return (
-          <Card key={item.title} className="border shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-gray-600">
+          <Card key={item.title} className="h-full border shadow-sm">
+            <CardContent className="flex h-full flex-col gap-4 p-4 sm:p-5">
+              <div className="flex min-w-0 items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-semibold text-muted-foreground">
                     {item.title}
                   </p>
-                  <h2 className="text-sm font-bold text-gray-600">
+                  <h2 className="text-2xl font-bold tracking-tight tabular-nums text-foreground sm:text-3xl">
                     {item.value}
                   </h2>
                 </div>
                 <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-full ${item.iconBg}`}
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}
                 >
-                  <Icon className={`h-5 w-5 ${item.iconColor}`} />
+                  <Icon className={`size-5 ${item.iconColor}`} />
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-4">
+              <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
-                  className={`flex items-center gap-1 text-sm font-bold ${item.trendColor}`}
+                  className={`inline-flex shrink-0 items-center gap-1 text-sm font-bold ${item.trendColor}`}
                 >
-                  <TrendIcon className="h-4 w-4" />
+                  <TrendIcon className="size-4 shrink-0" />
                   {item.change}
                 </span>
-                <span className="text-xs text-muted-foreground font-bold">
+                <span className="min-w-0 break-words text-xs font-bold text-muted-foreground">
                   {item.description}
                 </span>
               </div>

@@ -17,7 +17,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-const navigation = [
+export const restaurantNavigation = [
   {
     title: "Dashboard",
     href: "/restaurant",
@@ -58,7 +58,7 @@ const navigation = [
 export default function RestaurantSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const activeHref = navigation
+  const activeHref = restaurantNavigation
     .filter(
       (nav) => pathname === nav.href || pathname.startsWith(`${nav.href}/`),
     )
@@ -96,7 +96,7 @@ export default function RestaurantSidebar() {
         </p>
 
         <nav className="space-y-2">
-          {navigation.map((item) => {
+          {restaurantNavigation.map((item) => {
             const Icon = item.icon;
 
             const isActive = item.href === activeHref;
