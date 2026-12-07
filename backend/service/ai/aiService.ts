@@ -12,7 +12,12 @@ import {
   updateConversationTitleModel,
 } from "@/backend/model/ai/conversationModel";
 import { generateConversationTitle } from "@/backend/utils/ai/generateConversationTitle";
-import { AIProgressCallback } from "../types/type";
+import {
+  AICards,
+  AIProgressCallback,
+  MenuItemCards,
+  RestaurantCard,
+} from "../types/type";
 import { createAIProgressReporter } from "../utils/ai/aiProgress";
 
 const APP_NAME = "foodiebite";
@@ -69,6 +74,10 @@ export async function sendMessage(
   }
   let response = "";
   const reportProgress = createAIProgressReporter(onProgress);
+  const cards: AICards = {
+    restaurants: [],
+    menuItems: [],
+  };
 
   for await (const event of runner.runAsync({
     userId,
@@ -88,6 +97,26 @@ export async function sendMessage(
 
     reportProgress(event);
 
+    for (const part of event.content?.parts ?? []) {
+      const functionResponse = part.functionResponse;
+
+      if (!functionResponse) continue;
+
+      if (functionResponse.name === "search_restaurants") {
+        const result = functionResponse.response as {
+          restaurants?: RestaurantCard[];
+        };
+        cards.restaurants = result.restaurants ?? [];
+      }
+
+      if (functionResponse.name === "search_menu_items") {
+        const result = functionResponse.response as {
+          menuItems?: MenuItemCards[];
+        };
+        cards.menuItems = result.menuItems ?? [];
+      }
+    }
+
     if (isFinalResponse(event)) {
       response = (event.content?.parts ?? [])
         .map((part) => part.text ?? "")
@@ -103,7 +132,7 @@ export async function sendMessage(
 
   await updateConversationTitleModel(sessionId, title);
 
-  return { sessionId, response };
+  return { sessionId, response, cards };
 }
 
 export async function getConversations(userId: string) {
@@ -130,19 +159,70 @@ export async function getConversationMessage(
     throw new Error("Conversation not found");
   }
 
-  const messages = session.events
-    .filter((event) => {
-      return event.content?.role === "user" || event.content?.role === "model";
-    })
-    .map((event) => ({
-      role: event.content?.role === "user" ? "user" : "assistant",
-      content:
-        event.content?.parts
-          ?.map((part) => part.text)
-          .filter((text) => text)
-          .join("") ?? "",
-    }))
-    .filter((message) => message.content !== "");
+  const messages: {
+    role: "user" | "assistant";
+    content: string;
+    cards?: AICards;
+  }[] = [];
+
+  let cards: AICards = {
+    restaurants: [],
+    menuItems: [],
+  };
+
+  for (const event of session.events) {
+    const parts = event.content?.parts ?? [];
+
+    for (const part of parts) {
+      const functionResponse = part.functionResponse;
+      if (!functionResponse) continue;
+
+      if (functionResponse.name === "search_restaurants") {
+        const result = functionResponse.response as {
+          restaurants?: RestaurantCard[];
+        };
+        cards.restaurants = result.restaurants ?? [];
+      }
+
+      if (functionResponse.name === "search_menu_items") {
+        const result = functionResponse.response as {
+          menuItems?: MenuItemCards[];
+        };
+        cards.menuItems = result.menuItems ?? [];
+      }
+    }
+
+    const role = event.content?.role;
+
+    if (role !== "user" && role !== "model") continue;
+
+    const content = parts
+      .map((part) => part.text ?? "")
+      .filter((text) => text.trim().length > 0)
+      .join("\n");
+
+    if (!content.trim()) continue;
+
+    if (role === "user") {
+      messages.push({
+        role: "user",
+        content,
+      });
+    } else {
+      const hasCards =
+        cards.restaurants.length > 0 || cards.menuItems.length > 0;
+      messages.push({
+        role: "assistant",
+        content,
+        ...(hasCards ? { cards: { ...cards } } : {}),
+      });
+
+      cards = {
+        restaurants: [],
+        menuItems: [],
+      };
+    }
+  }
 
   return messages;
 }
