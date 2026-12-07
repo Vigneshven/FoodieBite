@@ -37,6 +37,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AIRequestError } from "@/utils/AIRequestError";
+import Image from "next/image";
 
 export default function AIAssistant() {
   const [open, setOpen] = useState(false);
@@ -155,6 +156,7 @@ export default function AIAssistant() {
       const assistantMessage: ChatMessage = {
         role: "assistant",
         content: result.response,
+        cards: result.cards,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -364,11 +366,95 @@ export default function AIAssistant() {
                       className={`max-w-[85%] rounded-xl p-4 text-sm ${messages.role === "user" ? "bg-gray-200 font-bold" : "bg-orange-500 text-orange-50 font-bold"}`}
                     >
                       {messages.role === "assistant" ? (
-                        <div className="prose prose-sm max-w-none wrap-break-word">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                            {messages.content}
-                          </ReactMarkdown>
-                        </div>
+                        <>
+                          <div className="prose prose-sm max-w-none wrap-break-word">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {messages.content}
+                            </ReactMarkdown>
+                          </div>
+                          {messages.cards?.restaurants &&
+                            messages.cards.restaurants.length > 0 && (
+                              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {messages.cards.restaurants.map(
+                                  (restaurant) => (
+                                    <div
+                                      key={restaurant.id}
+                                      className="min-w-0 overflow-hidden rounded-lg border bg-white p-2 text-gray-900 transition-transform duration-300 hover:scale-110"
+                                    >
+                                      {restaurant.image && (
+                                        <Image
+                                          src={`${process.env.NEXT_PUBLIC_API_URL}${restaurant.image}`}
+                                          alt={restaurant.name}
+                                          width={90}
+                                          height={70}
+                                          className="h-20 w-full rounded-md object-cover"
+                                        />
+                                      )}
+
+                                      <h3 className="mt-2 text-sm font-semibold">
+                                        {restaurant.name}
+                                      </h3>
+
+                                      <p className="text-xs text-gray-600">
+                                        {restaurant.cuisines} -{" "}
+                                        {restaurant.city}
+                                      </p>
+
+                                      <p className="mt-1 line-clamp-2 text-xs">
+                                        {restaurant.description}
+                                      </p>
+
+                                      <p className="mt-2 text-xs text-gray-500">
+                                        {restaurant.streetAddress}
+                                      </p>
+
+                                      <p className="mt-1 text-xs">
+                                        {restaurant.rating > 0
+                                          ? `Rating: ${restaurant.rating}`
+                                          : "Not rated yet"}
+                                      </p>
+                                    </div>
+                                  ),
+                                )}
+                              </div>
+                            )}
+                          {messages.cards?.menuItems &&
+                            messages.cards.menuItems.length > 0 && (
+                              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {messages.cards.menuItems.map((menuItem) => (
+                                  <div
+                                    key={menuItem.id}
+                                    className="min-w-0 overflow-hidden rounded-lg border bg-white p-2 text-gray-900
+                                    transition-transform duration-300 hover:scale-110"
+                                  >
+                                    {menuItem.image && (
+                                      <Image
+                                        src={`${process.env.NEXT_PUBLIC_API_URL}${menuItem.image}`}
+                                        alt={menuItem.name}
+                                        width={90}
+                                        height={90}
+                                        className="h-20 w-full rounded-md object-cover"
+                                      />
+                                    )}
+
+                                    <h3 className="mt-2 text-sm font-semibold">
+                                      {menuItem.name}
+                                    </h3>
+                                    <p className="text-sm text-gray-600">
+                                      {menuItem.category?.name} -{" "}
+                                      {menuItem.foodType}
+                                    </p>
+                                    <p className="mt-1 line-clamp-2 text-xs">
+                                      {menuItem.description}
+                                    </p>
+                                    <p className="mt-1 text-xs">
+                                      {menuItem.price}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                        </>
                       ) : (
                         messages.content
                       )}

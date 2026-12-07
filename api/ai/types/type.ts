@@ -19,15 +19,49 @@ export type GetConversationsResponse = {
   data: ConversationListData;
 };
 
+export type AIErrorResponse = {
+  message?: string;
+  code?: string;
+};
+
+// restaurant cards and menu cards for displaying restaurant with images
+
+export type RestaurantCard = {
+  id: number;
+  name: string;
+  description: string | null;
+  category: string;
+  rating: number;
+  cuisines: string | null;
+  city: string;
+  streetAddress: string | null;
+  image: string | null;
+};
+
+export type MenuItemCards = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: string;
+  image: string | null;
+  foodType: string;
+  category: {
+    id: number;
+    name: string;
+  } | null;
+};
+
+export type AICards = {
+  restaurants: RestaurantCard[];
+  menuItems: MenuItemCards[];
+};
+
+// ai response message type
 export type SendMessageResponse = {
   message?: string;
   data: {
     sessionId: string;
     response: string;
+    cards: AICards;
   };
-};
-
-export type AIErrorResponse = {
-  message?: string;
-  code?: string;
 };
