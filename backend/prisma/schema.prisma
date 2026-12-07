@@ -24,8 +24,6 @@ model customers {
   invitationAcceptanceJobs invitation_acceptance_jobs[]
   notifications            notifications[]              @relation("NotificationRecipient")
   aiConversations          ai_conversations[]
-
-  carts carts[]
 }
 
 model restaurants {
@@ -58,8 +56,6 @@ model restaurants {
 
   menuItems      menu_items[]
   menuCategories menu_categories[]
-
-  carts carts[]
 }
 
 model menu_items {
@@ -77,8 +73,6 @@ model menu_items {
 
   restaurantId Int
   restaurant   restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-
-  cartItems cart_items[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -106,37 +100,6 @@ model menu_categories {
 
   @@unique([restaurantId, name])
   @@index([restaurantId])
-}
-model carts {
-  id           Int       @id @default(autoincrement())
-  customerId   Int
-  restaurantId Int
-
-  customer   customers  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  restaurant restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-
-  items     cart_items[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([customerId, restaurantId])
-  @@index([restaurantId])
-}
-
-model cart_items {
-  id         Int        @id @default(autoincrement())
-  cartId     Int
-  menuItemId Int
-  quantity   Int        @default(1)
-
-  cart     carts      @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  menuItem menu_items @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([cartId, menuItemId])
-  @@index([menuItemId])
 }
 
 model restaurant_invitations {
