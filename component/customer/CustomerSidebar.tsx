@@ -30,7 +30,7 @@ const navigation = [
   },
   {
     title: "My Cart",
-    href: "/customer/cart",
+    href: "/cart",
     icon: ShoppingCart,
   },
   {
@@ -123,7 +123,7 @@ export default function CustomerSidebar() {
           </p>
 
           <Link
-            href="/customer/restaurant"
+            href="/restaurants"
             className="mt-3 inline-block text-sm font-semibold text-orange-600 hover:text-orange-700"
           >
             Browse Restaurants →

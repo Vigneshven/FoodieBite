@@ -1,5 +1,3 @@
-import AIAssistant from "@/component/customer/ai-assistent/AIAssistent";
-
 export default function CustomerLayout({
   children,
 }: {
@@ -9,7 +7,6 @@ export default function CustomerLayout({
     <div>
       <main>
         {children}
-        <AIAssistant />
       </main>
     </div>
   );
