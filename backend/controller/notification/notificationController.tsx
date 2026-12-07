@@ -15,7 +15,7 @@ export async function streamNotification(
   res: Response,
 ): Promise<void> {
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache , no-transform");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
 
   res.flushHeaders();
@@ -24,7 +24,6 @@ export async function streamNotification(
   res.write(
     `event: connected\ndata: ${JSON.stringify({
       message: "Notification stream connected",
-    })}\n\n`,
     })}\n\n`,
   );
 
@@ -48,16 +47,9 @@ export async function streamNotification(
     });
   } catch (error) {
     console.log("Redis subscription failed: ", error);
-    if (!res.destroyed || !res.writableEnded) {
+    if (!res.destroyed && !res.writableEnded) {
       res.write(
-        `event: error\data: ${JSON.stringify({
-          message: "Notification service temporary unavailable",
-        })}\n\n`,
-      );
-      res.end();
-    if (!res.destroyed || !res.writableEnded) {
-      res.write(
-        `event: error\data: ${JSON.stringify({
+        `event: error\ndata: ${JSON.stringify({
           message: "Notification service temporary unavailable",
         })}\n\n`,
       );
@@ -67,7 +59,6 @@ export async function streamNotification(
   }
 
   const heartbeat = setInterval(() => {
-    if (!res.destroyed && !res.writableEnded) {
     if (!res.destroyed && !res.writableEnded) {
       res.write(": heartbeat\n\n");
     }
