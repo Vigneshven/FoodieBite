@@ -72,6 +72,7 @@ export default function Register() {
     formState: { errors },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
+    mode: "onChange",
     defaultValues: {
       username: "",
       email: "",
@@ -96,7 +97,12 @@ export default function Register() {
       router.refresh();
     } catch (error) {
       console.error(error);
-      toast.error("Registration failed");
+
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Registration failed");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -117,7 +123,11 @@ export default function Register() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(handleRegister)} className="space-y-5">
+        <form
+          onSubmit={handleSubmit(handleRegister)}
+          className="space-y-5"
+          noValidate
+        >
           <div className="space-y-3">
             <div>
               <h3 className="text-sm font-semibold">

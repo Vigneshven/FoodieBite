@@ -1,14 +1,28 @@
 import { Router } from "express";
-import { acceptRestaurantInvitation, login, register } from "../controller/authController";
+import {
+  acceptRestaurantInvitation,
+  login,
+  register,
+} from "../controller/authController";
 import { requireAuth } from "../middleware/requireAuth";
+import { validateRequest } from "../middleware/requestsMiddleware/validateRequest";
+import {
+  acceptRestaurantInvitationSchema,
+  loginSchema,
+  registerSchema,
+} from "../validation/authValidation";
 
 const router = Router();
 
-router.post("/register", register);
+router.post("/register", validateRequest(registerSchema), register);
 
-router.post("/accept-restaurant-invitation", acceptRestaurantInvitation);
+router.post(
+  "/accept-restaurant-invitation",
+  validateRequest(acceptRestaurantInvitationSchema),
+  acceptRestaurantInvitation,
+);
 
-router.post("/login", login);
+router.post("/login", validateRequest(loginSchema), login);
 
 router.get("/me", requireAuth, async (req, res) => {
   const user = req.currentUser;

@@ -44,7 +44,7 @@ export async function registerCustomer(
   const result = await res.json();
 
   if (!res.ok) {
-    throw new Error("Fail to Register Customer");
+    throw new Error(result.message || "Fail to Register Customer");
   }
 
   return result;
@@ -63,7 +63,7 @@ export async function login(data: LoginCustomer): Promise<LoginResponse> {
   const result = await res.json();
 
   if (!res.ok) {
-    throw new Error(result.message ?? "Failed to Login");
+    throw new Error(result.message || "Failed to Login");
   }
 
   return result;

@@ -15,33 +15,6 @@ export async function register(req: Request, res: Response) {
   try {
     const { username, email, password, role } = req.body;
 
-    const allowedRoles = ["customer", "restaurant_owner", "delivery_partner"];
-
-    if (!allowedRoles.includes(role)) {
-      return res.status(400).json({
-        message: "Invalid Account Role",
-      });
-    }
-
-    if (
-      typeof username !== "string" ||
-      !username ||
-      typeof email !== "string" ||
-      !email ||
-      typeof password !== "string" ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "All Field are required",
-      });
-    }
-
-    if (password.length < 8) {
-      return res.status(409).json({
-        message: "Password must be at least 8 character",
-      });
-    }
-
     const existmail = await findCustomerByEmail(email);
 
     if (existmail) {
@@ -85,13 +58,6 @@ export async function register(req: Request, res: Response) {
 export async function acceptRestaurantInvitation(req: Request, res: Response) {
   try {
     const { token } = req.body;
-
-    if (typeof token !== "string") {
-      return errorResponse(res, {
-        message: "Invalid token invitation",
-        statusCode: 400,
-      });
-    }
 
     const tokenHash = hashInvitationToken(token);
     const owner = await acceptRestaurantInvitationModel(tokenHash);
@@ -138,17 +104,6 @@ export async function acceptRestaurantInvitation(req: Request, res: Response) {
 export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body;
-
-    if (
-      typeof email !== "string" ||
-      !email ||
-      typeof password !== "string" ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "Email and Password is invalid",
-      });
-    }
 
     const user = await findCustomerByEmail(email);
 
