@@ -224,3 +224,15 @@ export async function resetCustomerPassword(
     return true;
   });
 }
+
+// delete expired reset password token
+
+export async function deleteExpiredPasswordResetToken() {
+  return prisma.password_reset_tokens.deleteMany({
+    where: {
+      expireAt: {
+        lt: new Date(),
+      },
+    },
+  });
+}
