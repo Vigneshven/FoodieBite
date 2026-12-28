@@ -40,7 +40,9 @@ export async function requireAuth(
       typeof decode !== "object" ||
       decode === null ||
       !Number.isInteger(decode.id) ||
-      decode.id <= 0
+      decode.id <= 0 ||
+      !Number.isInteger(decode.tokenVersion) ||
+      decode.tokenVersion <= 0
     ) {
       return res.status(401).json({
         message: "Invalid Token",
@@ -51,6 +53,19 @@ export async function requireAuth(
     const user = await findCustomerById(req.id);
     if (!user) {
       return res.status(401).json({ message: "User not found" });
+    }
+
+    if (decode.tokenVersion !== user.tokenVersion) {
+      res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
+
+      return res.status(401).json({
+        message: "Session expired. Please login again.",
+      });
     }
 
     req.userRole = user.role;

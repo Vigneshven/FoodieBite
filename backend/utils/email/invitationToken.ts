@@ -1,16 +1,9 @@
-import { createHash, randomBytes } from "crypto";
+import { generateToken, hashToken } from "../token/tokenUtils";
 
 export function generateInvitationToken() {
-  const token = randomBytes(32).toString("hex");
-
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-
-  return {
-    token,
-    tokenHash,
-  };
+  return generateToken();
 }
 
 export function hashInvitationToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
+  return hashToken(token);
 }

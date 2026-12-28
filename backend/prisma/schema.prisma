@@ -25,7 +25,19 @@ model customers {
   notifications            notifications[]              @relation("NotificationRecipient")
   aiConversations          ai_conversations[]
 
-  carts carts[]
+  carts               carts[]
+  passwordResetTokens password_reset_tokens?
+  tokenVersion        Int                    @default(0)
+}
+
+model password_reset_tokens {
+  id         Int      @id @default(autoincrement())
+  customerId Int      @unique
+  tokenHash  String   @unique @db.Char(64)
+  expireAt   DateTime
+  createdAt  DateTime @default(now())
+
+  customer customers @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
 
 model restaurants {
@@ -107,27 +119,28 @@ model menu_categories {
   @@unique([restaurantId, name])
   @@index([restaurantId])
 }
+
 model carts {
-  id           Int       @id @default(autoincrement())
+  id           Int @id @default(autoincrement())
   customerId   Int
   restaurantId Int
 
-  customer   customers  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer   customers   @relation(fields: [customerId], references: [id], onDelete: Cascade)
   restaurant restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   items     cart_items[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   @@unique([customerId, restaurantId])
   @@index([restaurantId])
 }
 
 model cart_items {
-  id         Int        @id @default(autoincrement())
+  id         Int @id @default(autoincrement())
   cartId     Int
   menuItemId Int
-  quantity   Int        @default(1)
+  quantity   Int @default(1)
 
   cart     carts      @relation(fields: [cartId], references: [id], onDelete: Cascade)
   menuItem menu_items @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
