@@ -69,6 +69,53 @@ export async function login(data: LoginCustomer): Promise<LoginResponse> {
   return result;
 }
 
+// forgot password
+
+export async function forgotPassword(data: {
+  email: string;
+}): Promise<{ message: string }> {
+  const res = await fetch(`${BASE_URL}/api/auth/forgot-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  });
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error(result.message || "Failed to request password reset");
+  }
+
+  return result;
+}
+
+// reset password
+
+export async function resetPassword(data: {
+  token: string;
+  password: string;
+}): Promise<{ message: string }> {
+  const res = await fetch(`${BASE_URL}/api/auth/reset-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  });
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error(result.message || "Failed to reset password");
+  }
+
+  return result;
+}
+
 export async function getCurrentUser(
   cookieHeader: string,
 ): Promise<CurrentUser | null> {

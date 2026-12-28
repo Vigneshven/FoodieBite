@@ -220,6 +220,14 @@ export default function Login() {
               </p>
             )}
           </div>
+          <div className="flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-semibold text-primary hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
 
           <Button type="submit" disabled={isLoading} className="h-12 w-full">
             {isLoading ? "Signing in..." : "Sign In"}

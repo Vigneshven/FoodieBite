@@ -21,6 +21,7 @@ export async function findCustomerByEmail(email: string) {
       status: true,
       mustChangePassword: true,
       onboardingStatus: true,
+      tokenVersion: true,
     },
   });
 }
@@ -146,4 +147,80 @@ export async function findAdminId() {
   });
 
   return admin?.id ?? null;
+}
+
+// password reset
+
+export async function savePasswordResetToken(
+  customerId: number,
+  tokenHash: string,
+  expireAt: Date,
+) {
+  return prisma.password_reset_tokens.upsert({
+    where: {
+      customerId,
+    },
+    create: {
+      customerId,
+      tokenHash,
+      expireAt,
+    },
+    update: {
+      tokenHash,
+      expireAt,
+    },
+  });
+}
+
+export async function findPasswordResetToken(tokenHash: string) {
+  const now = new Date();
+
+  return prisma.password_reset_tokens.findFirst({
+    where: {
+      tokenHash,
+      expireAt: {
+        gt: now,
+      },
+    },
+    select: {
+      id: true,
+      customerId: true,
+    },
+  });
+}
+
+export async function resetCustomerPassword(
+  customerId: number,
+  passwordHash: string,
+  tokenId: number,
+) {
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.password_reset_tokens.deleteMany({
+      where: {
+        id: tokenId,
+        customerId,
+        expireAt: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    if (result.count !== 1) {
+      return false;
+    }
+
+    await tx.customers.update({
+      where: {
+        id: customerId,
+      },
+      data: {
+        password: passwordHash,
+        tokenVersion: {
+          increment: 1,
+        },
+      },
+    });
+
+    return true;
+  });
 }

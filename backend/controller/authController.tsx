@@ -4,6 +4,9 @@ import {
   createCustomer,
   findAdminId,
   findCustomerByEmail,
+  findPasswordResetToken,
+  resetCustomerPassword,
+  savePasswordResetToken,
 } from "@/backend/model/authModel";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -11,6 +14,12 @@ import { errorResponse, successResponse } from "../utils/api/apiResponse";
 import { hashInvitationToken } from "../utils/email/invitationToken";
 import { enqueueNotification } from "../queues/producer/notificationProducer";
 import { restaurantOwnerSerializer } from "../serializer/authSerializer";
+import {
+  generatePasswordResetToken,
+  hashPasswordResetToken,
+} from "../utils/auth/passwordResetToken";
+import { PasswordResetRequestPayload } from "../events/eventTypes";
+import eventEmitter from "../events/eventEmitter";
 
 export async function register(req: Request, res: Response) {
   try {
@@ -148,9 +157,13 @@ export async function login(req: Request, res: Response) {
       });
     }
 
-    const token = jwt.sign({ id: user.id, role: user.role }, secret, {
-      expiresIn: "1hr",
-    });
+    const token = jwt.sign(
+      { id: user.id, role: user.role, tokenVersion: user.tokenVersion },
+      secret,
+      {
+        expiresIn: "1hr",
+      },
+    );
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -172,6 +185,84 @@ export async function login(req: Request, res: Response) {
 
     return res.status(500).json({
       message: "Login failed",
+    });
+  }
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  try {
+    const { email } = req.body;
+
+    const user = await findCustomerByEmail(email);
+
+    if (user && user.status === "active") {
+      const { token, tokenHash } = generatePasswordResetToken();
+
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+      await savePasswordResetToken(user.id, tokenHash, expiresAt);
+
+      const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+      const payload: PasswordResetRequestPayload = {
+        email: user.email,
+        resetUrl,
+      };
+
+      eventEmitter.emit("passwordResetRequested", payload);
+    }
+
+    return successResponse(res, {
+      message:
+        "If an account with that email exists, a password reset link has been sent.",
+    });
+  } catch (error) {
+    console.log(error);
+
+    return errorResponse(res, {
+      message: "Failed to process password reset request",
+    });
+  }
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  try {
+    const { token, password } = req.body;
+
+    const tokenHash = hashPasswordResetToken(token);
+
+    const resetToken = await findPasswordResetToken(tokenHash);
+
+    if (!resetToken) {
+      return errorResponse(res, {
+        message: "Invalid or expired password reset link",
+        statusCode: 400,
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const updated = await resetCustomerPassword(
+      resetToken.customerId,
+      passwordHash,
+      resetToken.id,
+    );
+
+    if (!updated) {
+      return errorResponse(res, {
+        message: "Invalid or expired password reset link",
+        statusCode: 400,
+      });
+    }
+
+    return successResponse(res, {
+      message: "Password reset successfully",
+    });
+  } catch (error) {
+    console.log(error);
+
+    return errorResponse(res, {
+      message: "Failed to reset password",
     });
   }
 }

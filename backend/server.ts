@@ -9,6 +9,9 @@ import aiRoutes from "@/backend/route/ai/aiRoutes";
 import customerRestaurantRoutes from "@/backend/route/customer/restaurantRoutes";
 import customerMenuRoutes from "@/backend/route/customer/menuRoutes";
 import customerCartRoutes from "@/backend/route/customer/cartRoutes";
+// event listeners
+import "./events/listeners/passwordResetListeners";
+
 
 const app = express();
 const PORT = 4000;
