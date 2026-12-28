@@ -144,7 +144,6 @@ export default function RestaurantPagination({
           </Button>
         </div>
       </div>
-      </div>
     </div>
   );
 }

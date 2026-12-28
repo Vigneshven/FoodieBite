@@ -1,4 +1,5 @@
 import { prisma } from "@/backend/lib/prisma";
+import { customerSerializer } from "@/backend/serializer/customerSerializer";
 
 export type CustomerStatus = "All" | "active" | "inactive";
 
@@ -68,15 +69,7 @@ export async function getAllCustomer({
   });
 
   return {
-    customers: customers.map((customer) => ({
-      id: String(customer.id),
-      name: customer.username,
-      email: customer.email,
-      orders: 0,
-      totalSpend: 0,
-      status: customer.status,
-      joinDate: customer.createdAt.toISOString().split("T")[0],
-    })),
+    customers: customers.map(customerSerializer),
     totalCustomers,
     totalPages: Math.ceil(totalCustomers / limit),
     currentPage: page,
