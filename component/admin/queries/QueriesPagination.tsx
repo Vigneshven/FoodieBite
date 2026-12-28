@@ -39,15 +39,14 @@ export default function QueryPagination({
       <div className="flex items-center justify-end gap-2">
         <span className="text-sm text-muted-foreground">Rows per page</span>
 
-          <select
-            value={String(pageSize)}
-            className="h-8 w-18 rounded-md border border-input bg-background px-2 text-sm"
-          >
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-          </select>
-        </div>
+        <select
+          value={String(pageSize)}
+          className="h-8 w-18 rounded-md border border-input bg-background px-2 text-sm"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+        </select>
       </div>
 
       <div className="flex items-center justify-end gap-2">

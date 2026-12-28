@@ -10,6 +10,7 @@ import jwt from "jsonwebtoken";
 import { errorResponse, successResponse } from "../utils/api/apiResponse";
 import { hashInvitationToken } from "../utils/email/invitationToken";
 import { enqueueNotification } from "../queues/producer/notificationProducer";
+import { restaurantOwnerSerializer } from "../serializer/authSerializer";
 
 export async function register(req: Request, res: Response) {
   try {
@@ -85,13 +86,7 @@ export async function acceptRestaurantInvitation(req: Request, res: Response) {
     }
     return successResponse(res, {
       message: "Restaurant invitation accepted successfully",
-      data: {
-        id: owner.id,
-        username: owner.username,
-        email: owner.email,
-        role: owner.role,
-        onboardingStatus: owner.onboardingStatus,
-      },
+      data: restaurantOwnerSerializer(owner),
     });
   } catch (error) {
     console.log(error);
