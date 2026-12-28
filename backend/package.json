@@ -14,7 +14,8 @@
     "prisma:pull": "prisma db pull",
     "prisma:status": "prisma migrate status",
     "prisma:seed": "prisma db seed",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "cleanup:tokens": "tsx commands/cleanupExpiredToken.ts"
   },
   "dependencies": {
     "@google/adk": "^2.5.0",
