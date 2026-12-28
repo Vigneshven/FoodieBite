@@ -11,7 +11,7 @@ import customerMenuRoutes from "@/backend/route/customer/menuRoutes";
 import customerCartRoutes from "@/backend/route/customer/cartRoutes";
 // event listeners
 import "./events/listeners/passwordResetListeners";
-
+import { startPasswordResetScheduler } from "./scheduler/passwordResetScheduler";
 
 const app = express();
 const PORT = 4000;
@@ -41,6 +41,8 @@ app.use("/api/ai", aiRoutes);
 
 // file uploads
 app.use("/uploads", express.static("public/uploads"));
+
+startPasswordResetScheduler();
 
 app.listen(PORT, () => {
   console.log(`server running on http://localhost:${PORT}`);
