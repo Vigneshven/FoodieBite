@@ -39,6 +39,7 @@ export default function Login() {
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
+    mode: "onChange",
     defaultValues: {
       email: "",
       password: "",
@@ -99,8 +100,13 @@ export default function Login() {
       }
       router.replace(dashboardPath);
       router.refresh();
-    } catch {
-      toast.error("Login Failed");
+    } catch (error) {
+      console.log(error);
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Login Failed");
+      }
     } finally {
       setIsLoading(false);
     }
